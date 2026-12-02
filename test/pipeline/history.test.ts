@@ -17,7 +17,7 @@ import {
   writeCalibration,
 } from '../../pipeline/history';
 import { addDays } from '../../pipeline/clock';
-import { lastSlot, refreshCaption, slotAlreadyUpdated, slotOf, UPDATE_TIMES_UTC } from '../../shared/schedule';
+import { refreshCaption, UPDATE_TIMES_UTC, updatedRecently } from '../../shared/schedule';
 import { prevDaysSnow, resortOpenStatus, stationNewSnow, stationTimeIso } from '../../shared/status';
 import type { ReportData, SnowpackData } from '../../shared/types';
 
@@ -255,45 +255,72 @@ describe('update times', () => {
     }
   });
 
-  it('finds the latest slot, across midnight UTC', () => {
-    expect(lastSlot(new Date('2026-11-02T18:57:00Z')).toISOString()).toBe('2026-11-02T09:20:00.000Z');
-    expect(lastSlot(new Date('2026-11-02T06:18:00Z')).toISOString()).toBe('2026-11-02T00:20:00.000Z');
-    expect(lastSlot(new Date('2026-11-02T00:10:00Z')).toISOString()).toBe('2026-11-01T09:20:00.000Z');
-    expect(lastSlot(new Date('2026-11-02T09:20:00Z')).toISOString()).toBe('2026-11-02T09:20:00.000Z');
-  });
+  /** Feeds scheduled run start times through the gate in order; an update becomes the new last run. */
+  const replay = (lastIso: string, starts: string[]) => {
+    let last = new Date(lastIso);
+    return starts.map((iso) => {
+      const skip = updatedRecently(new Date(iso), last);
+      if (!skip) last = new Date(iso);
+      return skip ? 'skip' : 'update';
+    });
+  };
 
-  it('maps each cron line to its slot, a backup to the slot before it', () => {
-    expect(slotOf('20 9 * * *')).toEqual({ h: 9, m: 20 });
-    expect(slotOf('35 11 * * *')).toEqual({ h: 9, m: 20 });
-    expect(slotOf('20 0 * * *')).toEqual({ h: 0, m: 20 });
-    expect(slotOf('35 2 * * *')).toEqual({ h: 0, m: 20 });
-  });
-
-  it('skips a scheduled run only when a full update already ran since its slot', () => {
+  it('skips a scheduled run only while the last full update is under 8 hours old', () => {
     const at = (iso: string) => new Date(iso);
     // 2026-11-02: GitHub dropped the 09:20 run, so its backup at 18:00 must update.
-    expect(slotAlreadyUpdated(at('2026-11-02T18:00:00Z'), at('2026-11-02T06:19:21Z'), '35 11 * * *')).toBe(false);
+    expect(updatedRecently(at('2026-11-02T18:00:00Z'), at('2026-11-02T06:19:21Z'))).toBe(false);
     // The backup that comes after the slot's own (late) run.
-    expect(slotAlreadyUpdated(at('2026-11-02T17:45:00Z'), at('2026-11-02T15:30:00Z'), '35 11 * * *')).toBe(true);
+    expect(updatedRecently(at('2026-11-02T17:45:00Z'), at('2026-11-02T15:30:00Z'))).toBe(true);
     // The slot's run when GitHub started the backup first.
-    expect(slotAlreadyUpdated(at('2026-11-02T15:30:00Z'), at('2026-11-02T11:40:00Z'), '20 9 * * *')).toBe(true);
+    expect(updatedRecently(at('2026-11-02T15:30:00Z'), at('2026-11-02T11:40:00Z'))).toBe(true);
     // The evening run after the morning one.
-    expect(slotAlreadyUpdated(at('2026-11-03T06:00:00Z'), at('2026-11-02T15:30:00Z'), '20 0 * * *')).toBe(false);
-    expect(slotAlreadyUpdated(at('2026-11-03T06:00:00Z'), null, '20 0 * * *')).toBe(false);
+    expect(updatedRecently(at('2026-11-03T06:00:00Z'), at('2026-11-02T15:30:00Z'))).toBe(false);
+    expect(updatedRecently(at('2026-11-03T06:00:00Z'), null)).toBe(false);
+    // The boundary: exactly 8 hours updates.
+    expect(updatedRecently(at('2026-11-03T08:00:00Z'), at('2026-11-03T00:00:00Z'))).toBe(false);
+    expect(updatedRecently(at('2026-11-03T07:59:59Z'), at('2026-11-03T00:00:00Z'))).toBe(true);
   });
 
-  it('replays 2026-11-03: an evening backup that starts after 09:20 is not the morning run', () => {
-    // The four scheduled runs as GitHub started them, each about 7 hours late. Which evening
-    // cron came first isn't known, so both orders are checked.
-    for (const [first, second] of [['20 0 * * *', '35 2 * * *'], ['35 2 * * *', '20 0 * * *']]) {
-      let last = new Date('2026-11-02T19:14:18Z');
-      const runs = [['2026-11-03T06:55:23Z', first], ['2026-11-03T09:59:44Z', second], ['2026-11-03T17:04:13Z', '20 9 * * *'], ['2026-11-03T18:38:04Z', '35 11 * * *']];
-      const decisions = runs.map(([iso, cron]) => {
-        const skip = slotAlreadyUpdated(new Date(iso), last, cron);
-        if (!skip) last = new Date(iso);
-        return skip ? 'skip' : 'update';
-      });
-      expect(decisions).toEqual(['update', 'skip', 'update', 'skip']);
-    }
+  it('replays 2026-11-03: an evening backup that starts after 09:20 does not cost the morning run', () => {
+    // The four scheduled runs as GitHub started them, about 7 hours late: 00:20 or 02:35, the
+    // other one, 09:20, 11:35.
+    expect(replay('2026-11-02T19:14:18Z', ['2026-11-03T06:55:23Z', '2026-11-03T09:59:44Z', '2026-11-03T17:04:13Z', '2026-11-03T18:38:04Z'])).toEqual([
+      'update',
+      'skip',
+      'update',
+      'skip',
+    ]);
+  });
+
+  it('replays 2026-11-30 to 12-02: a 00:20 run 16 hours late does not cost the next 09:20 run', () => {
+    // Every scheduled start from the Actions history. GitHub's lateness grew from 8 to 22 hours.
+    // The old rule skipped 12-02 06:55 (the 12-01 09:20 cron), leaving the site 25 hours stale.
+    const starts = [
+      '2026-11-30T08:36:16Z', // 20 0
+      '2026-11-30T12:14:04Z', // 35 2
+      '2026-11-30T22:37:33Z', // 20 9
+      '2026-12-01T00:17:12Z', // 35 11
+      '2026-12-01T16:13:11Z', // 20 0
+      '2026-12-01T19:52:06Z', // 35 2
+      '2026-12-02T06:55:52Z', // 20 9
+      '2026-12-02T09:19:33Z', // 35 11
+    ];
+    expect(replay('2026-11-29T17:53:37Z', starts)).toEqual(['update', 'skip', 'update', 'skip', 'update', 'skip', 'update', 'skip']);
+  });
+
+  it('never lets scheduled runs make four full updates in 24 hours, however late GitHub starts them', () => {
+    // 60 days of the four crons, each started 0-24 hours late (a fixed pseudo-random sequence).
+    let seed = 42;
+    const rand = () => ((seed = (seed * 1_103_515_245 + 12_345) % 2 ** 31) / 2 ** 31);
+    const crons = [9 * 60 + 20, 0 * 60 + 20, 11 * 60 + 35, 2 * 60 + 35];
+    const day0 = Date.UTC(2026, 11, 1);
+    const starts = Array.from({ length: 60 }, (_, d) => crons.map((min) => day0 + d * 86_400_000 + min * 60_000 + rand() * 86_400_000))
+      .flat()
+      .sort((a, b) => a - b)
+      .map((t) => new Date(t).toISOString());
+    const decisions = replay('2026-11-30T00:00:00Z', starts);
+    const updates = starts.filter((_, i) => decisions[i] === 'update').map((iso) => new Date(iso).getTime());
+    expect(updates.length).toBeGreaterThan(60);
+    for (const t of updates) expect(updates.filter((u) => u >= t && u - t < 86_400_000).length).toBeLessThanOrEqual(3);
   });
 });

@@ -106,7 +106,7 @@ When a source fails, the last good value is carried forward and marked stale, an
   - The changes are counted from the commit the live data was built from (`builtFrom` in `data.json`), not just the latest push, so a data-side change from a cancelled or failed run is never skipped.
   - It falls back to a full run if that data is incomplete or `builtFrom` is missing.
 - Scheduled runs, manual runs, and pushes touching `pipeline/`, `analysis/`, `shared/`, `resorts.json`, `scripts/calibrate.ts` or the update workflow always do a full update.
-- Each scheduled slot has a backup cron, because GitHub sometimes drops a scheduled run. A scheduled run skips itself when a full update already ran since the slot's time (`npm run slot-check`, reading `logs/openmeteo.csv`), so a slot still costs one update.
+- Each scheduled slot has a backup cron, because GitHub sometimes drops a scheduled run. A scheduled run skips itself while the last full update is under 8 hours old (`npm run slot-check`, reading `logs/openmeteo.csv`), so a slot still costs one update. The rule looks at the data's age, not the slot's time, because GitHub starts runs up to 22 hours late (Dec 2026); scheduled runs can't make more than three full updates in 24 hours.
 
 ## How the snow numbers are made
 

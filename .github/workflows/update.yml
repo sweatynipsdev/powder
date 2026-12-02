@@ -6,11 +6,12 @@ on:
   schedule:
     # GitHub cron is UTC and ignores daylight saving: 1:20am / 4:20pm PST (2:20am / 5:20pm PDT),
     # off the top of the hour, when GitHub's scheduler is busiest. GitHub has been starting
-    # these 5-7 hours late (Oct 2026), so the morning run is set early to land by about 8am.
+    # these 5-7 hours late (Oct 2026), so the morning run is set early to land by about 8am;
+    # from 2026-11-30 it has been 13-22 hours late.
     - cron: '20 9 * * *'
     - cron: '20 0 * * *'
     # Backups, because GitHub sometimes drops a scheduled run (the 09:20 run on 2026-11-02). The
-    # `slot` job skips whichever comes second once a full update has run since the slot's time.
+    # `slot` job skips any scheduled run while the last full update is under 8 hours old.
     - cron: '35 11 * * *'
     - cron: '35 2 * * *'
   push:
@@ -32,10 +33,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Scheduled runs only: skip the update if a full update already ran since this run's slot (the
-  # cron that fired says which) last came round, so a slot's run and its backup never both spend
-  # one. Reads main's log as it is now: a run that finished while this one waited in the queue
-  # has committed its row since.
+  # Scheduled runs only: skip the update while the last full update is under 8 hours old
+  # (MIN_HOURS_BETWEEN_UPDATES in shared/schedule.ts), so a slot's run and its backup never both
+  # spend one. Reads main's log as it is now: a run that finished while this one waited in the
+  # queue has committed its row since.
   slot:
     if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
