@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T07:58:03.140Z",
+  "generatedAt": "2026-12-05T18:00:42.596Z",
   "minEvents": 6,
   "resorts": {
     "breckenridge": {
@@ -38,36 +38,36 @@
     },
     "snowmass": {
       "gfs": {
-        "factor": 0.85,
-        "events": 17
+        "factor": 0.82,
+        "events": 18
       },
       "ecmwf": {
-        "factor": 0.9,
-        "events": 17
+        "factor": 0.86,
+        "events": 18
       },
       "icon": {
-        "factor": 0.73,
-        "events": 17
+        "factor": 0.72,
+        "events": 18
       },
       "gem": {
-        "factor": 0.77,
-        "events": 17
+        "factor": 0.74,
+        "events": 18
       },
       "aifs": {
-        "factor": 0.91,
-        "events": 17
+        "factor": 0.87,
+        "events": 18
       },
       "hrrr": {
-        "factor": 0.87,
-        "events": 17
+        "factor": 0.84,
+        "events": 18
       },
       "nbm": {
-        "factor": 1.02,
-        "events": 17
+        "factor": 0.99,
+        "events": 18
       },
       "nws": {
-        "factor": 1.24,
-        "events": 17
+        "factor": 1.2,
+        "events": 18
       }
     },
     "bachelor": {
@@ -565,217 +565,217 @@
     "alta": {
       "gfs": {
         "factor": 0.6,
-        "events": 22
+        "events": 24
       },
       "ecmwf": {
-        "factor": 0.78,
-        "events": 22
+        "factor": 0.95,
+        "events": 24
       },
       "icon": {
-        "factor": 0.7,
-        "events": 22
+        "factor": 0.85,
+        "events": 24
       },
       "gem": {
-        "factor": 0.7,
-        "events": 22
+        "factor": 0.89,
+        "events": 24
       },
       "aifs": {
-        "factor": 1.19,
-        "events": 22
+        "factor": 1.25,
+        "events": 24
       },
       "hrrr": {
         "factor": 0.6,
-        "events": 22
+        "events": 24
       },
       "nam": {
         "factor": 0.6,
         "events": 6
       },
       "nbm": {
-        "factor": 0.88,
-        "events": 22
+        "factor": 1,
+        "events": 24
       },
       "nws": {
-        "factor": 0.9,
-        "events": 22
+        "factor": 1.01,
+        "events": 24
       }
     },
     "brighton": {
       "gfs": {
-        "factor": 0.6,
-        "events": 20
+        "factor": 0.63,
+        "events": 22
       },
       "ecmwf": {
-        "factor": 0.69,
-        "events": 20
+        "factor": 0.87,
+        "events": 22
       },
       "icon": {
-        "factor": 0.63,
-        "events": 20
+        "factor": 0.78,
+        "events": 22
       },
       "gem": {
-        "factor": 0.6,
-        "events": 20
+        "factor": 0.79,
+        "events": 22
       },
       "aifs": {
-        "factor": 0.9,
-        "events": 20
+        "factor": 1,
+        "events": 22
       },
       "hrrr": {
-        "factor": 0.6,
-        "events": 20
+        "factor": 0.62,
+        "events": 22
       },
       "nam": {
         "factor": 0.6,
         "events": 6
       },
       "nbm": {
-        "factor": 0.72,
-        "events": 20
+        "factor": 0.89,
+        "events": 22
       },
       "nws": {
-        "factor": 0.83,
-        "events": 20
+        "factor": 0.98,
+        "events": 22
       }
     },
     "solitude": {
       "gfs": {
-        "factor": 0.68,
-        "events": 25
+        "factor": 0.65,
+        "events": 27
       },
       "ecmwf": {
-        "factor": 0.86,
-        "events": 25
+        "factor": 0.8,
+        "events": 27
       },
       "icon": {
-        "factor": 0.77,
-        "events": 25
+        "factor": 0.71,
+        "events": 27
       },
       "gem": {
-        "factor": 0.74,
-        "events": 25
+        "factor": 0.72,
+        "events": 27
       },
       "aifs": {
-        "factor": 1.11,
-        "events": 25
+        "factor": 0.93,
+        "events": 27
       },
       "hrrr": {
-        "factor": 0.67,
-        "events": 25
+        "factor": 0.65,
+        "events": 27
       },
       "nam": {
         "factor": 0.6,
         "events": 7
       },
       "nbm": {
-        "factor": 0.85,
-        "events": 25
+        "factor": 0.78,
+        "events": 27
       },
       "nws": {
-        "factor": 1,
-        "events": 25
+        "factor": 0.9,
+        "events": 27
       }
     },
     "parkcity": {
       "gfs": {
-        "factor": 0.62,
-        "events": 19
+        "factor": 0.74,
+        "events": 21
       },
       "ecmwf": {
-        "factor": 0.83,
-        "events": 19
+        "factor": 0.95,
+        "events": 21
       },
       "icon": {
-        "factor": 0.9,
-        "events": 19
+        "factor": 0.94,
+        "events": 21
       },
       "gem": {
-        "factor": 1.3,
-        "events": 19
+        "factor": 1.4,
+        "events": 21
       },
       "aifs": {
-        "factor": 1.14,
-        "events": 19
+        "factor": 1.11,
+        "events": 21
       },
       "hrrr": {
-        "factor": 0.6,
-        "events": 19
+        "factor": 0.72,
+        "events": 21
       },
       "nbm": {
-        "factor": 0.98,
-        "events": 19
+        "factor": 1.08,
+        "events": 21
       },
       "nws": {
-        "factor": 1.17,
-        "events": 19
+        "factor": 1.23,
+        "events": 21
       }
     },
     "snowbird": {
       "gfs": {
-        "factor": 0.6,
-        "events": 21
+        "factor": 0.64,
+        "events": 23
       },
       "ecmwf": {
-        "factor": 0.76,
-        "events": 21
+        "factor": 0.9,
+        "events": 23
       },
       "icon": {
-        "factor": 0.69,
-        "events": 21
+        "factor": 0.8,
+        "events": 23
       },
       "gem": {
-        "factor": 0.7,
-        "events": 21
+        "factor": 0.85,
+        "events": 23
       },
       "aifs": {
-        "factor": 1.12,
-        "events": 21
+        "factor": 1.18,
+        "events": 23
       },
       "hrrr": {
-        "factor": 0.6,
-        "events": 21
+        "factor": 0.63,
+        "events": 23
       },
       "nbm": {
-        "factor": 0.83,
-        "events": 21
+        "factor": 0.93,
+        "events": 23
       },
       "nws": {
-        "factor": 0.85,
-        "events": 21
+        "factor": 0.96,
+        "events": 23
       }
     },
     "deervalley": {
       "gfs": {
-        "factor": 0.75,
-        "events": 25
+        "factor": 0.74,
+        "events": 27
       },
       "ecmwf": {
-        "factor": 0.97,
-        "events": 25
+        "factor": 0.95,
+        "events": 27
       },
       "icon": {
-        "factor": 1.1,
-        "events": 25
+        "factor": 0.97,
+        "events": 27
       },
       "gem": {
-        "factor": 1.6,
-        "events": 25
+        "factor": 1.54,
+        "events": 27
       },
       "aifs": {
-        "factor": 1.36,
-        "events": 25
+        "factor": 1.13,
+        "events": 27
       },
       "hrrr": {
-        "factor": 0.73,
-        "events": 25
+        "factor": 0.74,
+        "events": 27
       },
       "nbm": {
-        "factor": 1.22,
-        "events": 25
+        "factor": 1.13,
+        "events": 27
       },
       "nws": {
-        "factor": 1.42,
-        "events": 25
+        "factor": 1.26,
+        "events": 27
       }
     },
     "northstar": {
@@ -1120,36 +1120,36 @@
     },
     "steamboat": {
       "gfs": {
-        "factor": 1.41,
-        "events": 10
+        "factor": 1.25,
+        "events": 11
       },
       "ecmwf": {
-        "factor": 1.38,
-        "events": 10
+        "factor": 1.37,
+        "events": 11
       },
       "icon": {
-        "factor": 1.34,
-        "events": 10
+        "factor": 1.29,
+        "events": 11
       },
       "gem": {
         "factor": 0.6,
-        "events": 10
+        "events": 11
       },
       "aifs": {
         "factor": 1.6,
-        "events": 10
+        "events": 11
       },
       "hrrr": {
-        "factor": 1.5,
-        "events": 10
+        "factor": 1.37,
+        "events": 11
       },
       "nbm": {
-        "factor": 1.19,
-        "events": 10
+        "factor": 1.16,
+        "events": 11
       },
       "nws": {
-        "factor": 1.2,
-        "events": 10
+        "factor": 1.18,
+        "events": 11
       }
     },
     "winterpark": {
