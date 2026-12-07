@@ -165,7 +165,7 @@ export function errorText(e: RefreshError): string;
 - **`errorText`:** the spec's strings exactly.
 
 **Steps:**
-- [ ] **Tests first** with a fake `fetch` that records URL, method, headers and body, and returns scripted `Response`s:
+- [x] **Tests first** with a fake `fetch` that records URL, method, headers and body, and returns scripted `Response`s:
   - Request shape for each call, including the Authorization header and no Authorization header on the raw log.
   - Every row of the error mapping, including rate-limited 403 vs permission 403.
   - `offline` on a thrown fetch.
@@ -177,9 +177,9 @@ export function errorText(e: RefreshError): string;
   - `cleanToken` with `'  github_pat_x\n'` and `'   '`.
   - `waitForNewData`: change on the 3rd try, never changing (4 calls, 3 sleeps), and throwing.
   - `errorText` for each kind.
-- [ ] **Implement** `src/lib/refresh.ts`.
-- [ ] **Checks:** `npx vitest run test/app`.
-- [ ] **Commit:** "Refresh: GitHub client logic".
+- [x] **Implement** `src/lib/refresh.ts`.
+- [x] **Checks:** `npx vitest run test/app`.
+- [x] **Commit:** "Refresh: GitHub client logic".
 
 ## T3. Refresh state, storage and data reload
 
@@ -307,3 +307,7 @@ export function reloadData(): Promise<void>;
 - [ ] After the push, and with Mikey's OK: he makes the token, pastes it, and taps once live.
 
 ## Rulings
+
+- Ruling: a 403 with a `retry-after` header also counts as `rate-limited`, and so does any 429 (the spec named only `x-ratelimit-remaining: 0`) — GitHub's secondary rate limit answers 403 with `retry-after` and no zero count, and calling that a permission problem would send Mikey to remake a good token — cost if wrong: a real permission 403 that carries `retry-after` reads as "rate limit used up"; no such response is documented.
+- Ruling: the finished-run and give-up texts live in `refresh.ts` (`outcomeText`, `STILL_RUNNING`, `NOT_FOUND`) next to `errorText` — keeps every string the app shows about a run in one tested place — cost if wrong: none; the copy matches the spec.
+- Ruling: a 200 dispatch reply without a numeric `workflow_run_id` is handled like a 204 (look the run up) — same recovery path, no new state — cost if wrong: none.
