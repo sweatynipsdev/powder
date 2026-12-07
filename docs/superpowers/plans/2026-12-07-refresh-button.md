@@ -230,9 +230,9 @@ export function reloadData(): Promise<void>;
 - **`reloadData`:** fetch the index and assign it (keeping the old one until then); reset `indexPromise` to a resolved promise; clear `resortPromises`; `ensureResorts(Object.keys(store.resorts))`.
 
 **Steps:**
-- [ ] **Implement** both files. This is UI state with no node test harness for runes; it's covered by T5's browser checks.
-- [ ] **Checks:** `npm run typecheck`, which must show 0 errors and 0 warnings.
-- [ ] **Commit:** "Refresh: state, storage, polling and data reload".
+- [x] **Implement** both files. This is UI state with no node test harness for runes; it's covered by T5's browser checks.
+- [x] **Checks:** `npm run typecheck`, which must show 0 errors and 0 warnings.
+- [x] **Commit:** "Refresh: state, storage, polling and data reload".
 
 ## T4. UI: RefreshLine, Settings, route, footer link
 

@@ -48,3 +48,17 @@ export function ensureResort(id: string): Promise<void> {
 export async function ensureResorts(ids: string[]): Promise<void> {
   await Promise.all(ids.map((id) => ensureResort(id)));
 }
+
+/**
+ * After a refresh: fetch data.json and every resort already loaded again. What's on screen stays
+ * until each new file arrives, and a resort that fails keeps its old data.
+ */
+export async function reloadData(): Promise<void> {
+  const index = await loadIndex();
+  store.index = index;
+  store.error = null;
+  indexPromise = Promise.resolve();
+  const ids = Object.keys(store.resorts);
+  resortPromises.clear();
+  await ensureResorts(ids);
+}
