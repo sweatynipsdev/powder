@@ -258,9 +258,9 @@ export function reloadData(): Promise<void>;
 - **Footer:** `<p><a href="#/settings">Settings</a></p>` always, with the ENSO and cost lines as before.
 
 **Steps:**
-- [ ] **Implement.**
-- [ ] **Checks:** `npm run typecheck`, which must show 0 errors and 0 warnings.
-- [ ] **Commit:** "Refresh: button on Favorites and a Settings page".
+- [x] **Implement.**
+- [x] **Checks:** `npm run typecheck`, which must show 0 errors and 0 warnings.
+- [x] **Commit:** "Refresh: button on Favorites and a Settings page".
 
 ## T5. Browser checks
 
@@ -311,3 +311,8 @@ export function reloadData(): Promise<void>;
 - Ruling: a 403 with a `retry-after` header also counts as `rate-limited`, and so does any 429 (the spec named only `x-ratelimit-remaining: 0`) — GitHub's secondary rate limit answers 403 with `retry-after` and no zero count, and calling that a permission problem would send Mikey to remake a good token — cost if wrong: a real permission 403 that carries `retry-after` reads as "rate limit used up"; no such response is documented.
 - Ruling: the finished-run and give-up texts live in `refresh.ts` (`outcomeText`, `STILL_RUNNING`, `NOT_FOUND`) next to `errorText` — keeps every string the app shows about a run in one tested place — cost if wrong: none; the copy matches the spec.
 - Ruling: a 200 dispatch reply without a numeric `workflow_run_id` is handled like a 204 (look the run up) — same recovery path, no new state — cost if wrong: none.
+- Ruling: the blocked line keeps the age, `Updated 2h ago · next refresh possible Sun 3:10 PM`, instead of only `Next refresh possible …` — right after a refresh the hourly budget always blocks for an hour, and dropping "Updated …" would hide that the refresh just worked — cost if wrong: a longer line on narrow phones (it wraps).
+- Ruling: after a real refresh the line reads about "Updated 11 min ago", not "Updated just now" — `generatedAt` is when the pipeline fetched, roughly 10 minutes before the deploy lands, and the line should show the data's real age — cost if wrong: none; e2e sets `generatedAt` to now, so it checks "just now".
+- Ruling: for a run that was already going, the 60-minute watch limit counts from the run's `created_at` — that's when it really started, and it's what "started N min ago" shows — cost if wrong: a run created long before the tap is given up on sooner.
+- Ruling: the budget pre-check doesn't run while a notice is showing; tapping re-checks — keeps the notice (e.g. "The update failed on GitHub") on screen until Mikey acts — cost if wrong: a blocked budget only shows after a tap in that state.
+- Ruling: Settings adds two strings not in the spec, `Paste a token first.` and `Token removed.`, and highlights no tab — feedback for an empty save and a removal — cost if wrong: none.

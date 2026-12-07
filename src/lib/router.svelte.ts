@@ -4,6 +4,7 @@
 //   #/forecasts   write-ups        #/roads       the drive
 //   #/r/<id>      snow summary     #/r/<id>/weather                 #/r/<id>/report
 //   #/r/<id>/forecast             the full written forecast
+//   #/settings    the Refresh button's GitHub token (linked from the Favorites footer)
 
 export type ResortTab = 'summary' | 'weather' | 'report' | 'forecast';
 
@@ -12,6 +13,7 @@ export type Route =
   | { name: 'resorts' }
   | { name: 'forecasts' }
   | { name: 'roads' }
+  | { name: 'settings' }
   | { name: 'resort'; id: string; tab: ResortTab };
 
 const TABS: ResortTab[] = ['summary', 'weather', 'report', 'forecast'];
@@ -25,6 +27,7 @@ export function parseRoute(hash: string): Route {
   if (hash.startsWith('#/resorts')) return { name: 'resorts' };
   if (hash.startsWith('#/forecasts')) return { name: 'forecasts' };
   if (hash.startsWith('#/roads')) return { name: 'roads' };
+  if (hash.startsWith('#/settings')) return { name: 'settings' };
   return { name: 'favorites' };
 }
 

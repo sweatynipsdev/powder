@@ -3,12 +3,17 @@
   import { clockTime, timeAgo } from './lib/display';
   import { router } from './lib/router.svelte';
   import { favorites, initFavorites } from './lib/favorites.svelte';
+  import { resumeRefresh } from './lib/refresh.svelte';
   import { ensureIndex, ensureResort, ensureResorts, store } from './lib/store.svelte';
   import Favorites from './routes/Favorites.svelte';
   import Forecasts from './routes/Forecasts.svelte';
   import Resort from './routes/Resort.svelte';
   import Resorts from './routes/Resorts.svelte';
   import Roads from './routes/Roads.svelte';
+  import Settings from './routes/Settings.svelte';
+
+  // Pick back up a refresh this phone started before the app was closed.
+  resumeRefresh();
 
   /** Data older than this means scheduled updates have stopped. The runs are 9 and 15 hours
    *  apart, and GitHub starts them a few hours late by varying amounts. */
@@ -84,6 +89,8 @@
     {:else}
       <p class="loading muted">Loading…</p>
     {/if}
+  {:else if router.route.name === 'settings'}
+    <Settings />
   {:else if store.index}
     {#if router.route.name === 'favorites'}
       <Favorites index={store.index} />

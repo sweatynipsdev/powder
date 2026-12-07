@@ -3,7 +3,8 @@
   import AlertsBanner from '../components/AlertsBanner.svelte';
   import ElevationToggle from '../components/ElevationToggle.svelte';
   import FavoriteRow from '../components/FavoriteRow.svelte';
-  import { fmtDay, timeAgo } from '../lib/display';
+  import RefreshLine from '../components/RefreshLine.svelte';
+  import { fmtDay } from '../lib/display';
   import { bestFavorite } from '../lib/favorites';
   import { favorites, followed } from '../lib/favorites.svelte';
   import { resortHref } from '../lib/router.svelte';
@@ -28,7 +29,7 @@
     <h1>Favorites</h1>
     <ElevationToggle />
   </div>
-  <p class="updated small muted">Updated {timeAgo(index.generatedAt)} · refreshes early morning and evening</p>
+  <RefreshLine {index} />
 
   <AlertsBanner {alerts} />
 
@@ -56,12 +57,11 @@
     </div>
   {/if}
 
-  {#if index.enso || index.usage?.lastRun}
-    <footer class="small muted">
-      {#if index.enso}<p>{index.enso.status}: {index.enso.synopsis}</p>{/if}
-      {#if index.usage?.lastRun}<p>Forecasts written by {index.usage.lastRun.model} · ${index.usage.monthToDateUsd.toFixed(2)} this month</p>{/if}
-    </footer>
-  {/if}
+  <footer class="small muted">
+    {#if index.enso}<p>{index.enso.status}: {index.enso.synopsis}</p>{/if}
+    {#if index.usage?.lastRun}<p>Forecasts written by {index.usage.lastRun.model} · ${index.usage.monthToDateUsd.toFixed(2)} this month</p>{/if}
+    <p><a href="#/settings">Settings</a></p>
+  </footer>
 </div>
 
 <style>
@@ -74,9 +74,6 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-  }
-  .updated {
-    margin: -8px 2px 0;
   }
   .best {
     display: grid;
