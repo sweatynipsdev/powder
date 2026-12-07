@@ -13,8 +13,9 @@ Mikey's personal OpenSnow replacement: an installable, always-dark PWA covering 
 - `analysis/`: the AI write-ups. `brief.ts` builds the input, `prompt.ts` holds the static, cached prompts, and `grounding.ts` rejects invented numbers.
 - `shared/`: the data contract (`types.ts`), plus the open/closed status logic and number formatting used by the update job, the write-ups and the app alike.
 - `src/`: Svelte 5 + Vite app with a hash router.
-  - Routes: Favorites, Resorts, Forecasts, Roads, and resort pages with Weather / Snow Summary / Snow Report / Forecast tabs.
+  - Routes: Favorites, Resorts, Forecasts, Roads, Settings, and resort pages with Weather / Snow Summary / Snow Report / Forecast tabs.
   - Favorites live in `src/lib/favorites*.ts`.
+  - The Refresh now button lives in `src/lib/refresh*.ts`. `refresh.ts` holds the GitHub calls (tested); `refresh.svelte.ts` holds the state and polling.
 - `docs/superpowers/`: specs, plans (with a **Rulings** section) and research evidence, one set per feature.
 - `history/`: the local model's forecast/observation log. Only the workflow writes it.
 - `logs/usage.csv`: AI cost log. Only the workflow writes it.
@@ -30,6 +31,8 @@ Mikey's personal OpenSnow replacement: an installable, always-dark PWA covering 
 
 ## Rules
 - **No API keys in the app or the repo.** `ANTHROPIC_API_KEY` lives only in GitHub secrets and a gitignored `.env`. The repo is public, so never commit emails, keys or tokens either.
+  - The one exception is the Refresh button's GitHub token. Each phone's owner pastes it in Settings, and it stays in that phone's storage. It's never in code, the bundle or the repo, and it's sent only to `api.github.com`.
+  - Any future GitHub Pages site on this account would share that storage, because it's the same origin.
 - **Ask Mikey before adding any paid service or any dependency that needs an account.** That includes the free road APIs for Utah, Colorado, Washington and Oregon, which need sign-up keys.
 - **No scraping.** Not OpenSnow, and not resort websites. Resort snow reports come only from the no-key MtnPowder feed.
 - **Local forecasters' text is input for the writer only.** The app shows who wrote it, when, and a link, never their words.
@@ -37,6 +40,7 @@ Mikey's personal OpenSnow replacement: an installable, always-dark PWA covering 
 - **Open-Meteo's free tier is 10,000 calls a day,** counted by request size. One full update at 41 resorts is about 2,450–2,800, so the push-run guard allows about one full push a day. Check with `npm run om-budget -- logs/openmeteo.csv`.
   - A push touching `pipeline/`, `analysis/`, `shared/`, `resorts.json`, `scripts/calibrate.ts` or `update.yml` triggers a full update. Other pushes reuse the live data.
   - Every local `pipeline` or `record-fixtures` run also counts against the daily limit.
+  - Runs from the app's Refresh button (`from_app`) go through the same guard. The app checks first and disables the button until the budget allows a run.
 - **The AI prompts stay static so they cache.** Anything that changes per run goes in the user message. Every number in a write-up must come from the brief.
 - **Imperial units everywhere,** stored that way in the JSON.
 - **`resorts.json` is hand-formatted:** small objects and arrays stay on one line. Don't rewrite it with `JSON.stringify`.

@@ -292,12 +292,12 @@ export function reloadData(): Promise<void>;
 - Modify: `AGENTS.md`, `README.md`.
 
 **Steps:**
-- [ ] **AGENTS.md:**
+- [x] **AGENTS.md:**
   - Rules: add after "No API keys…": "The one exception is the Refresh button's GitHub token: each phone's owner pastes it in Settings, and it stays in that phone's storage. It's never in code, the bundle or the repo. Any future Pages site on this account shares its storage (same origin)."
   - "Where things are": `src/lib/refresh*.ts`.
   - Open-Meteo bullet: app-started runs count against the budget too.
-- [ ] **README.md:** a short "Refresh button" section with the token steps and what a tap costs (≈2,500 Open-Meteo calls, a few cents of Haiku).
-- [ ] **Commit:** "Docs: Refresh button".
+- [x] **README.md:** a short "Refresh button" section with the token steps and what a tap costs (≈2,500 Open-Meteo calls, a few cents of Haiku).
+- [x] **Commit:** "Docs: Refresh button".
 
 ## Finish
 
