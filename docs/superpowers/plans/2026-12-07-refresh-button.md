@@ -72,23 +72,23 @@ export function nextRefreshAt(rows: OmLogRow[], now: Date, runWeight: number): D
 ```
 
 **Steps:**
-- [ ] **Tests first**, in `omBudget.test.ts`:
+- [x] **Tests first**, in `omBudget.test.ts`:
   - `nextRefreshAt` returns `now` with an empty log.
   - With one 2,600-weight row 10 min old and runWeight 41 × 53.94, it returns `row.at + 60 min` exactly. It also returns that time for a row 60 min old minus 1 ms.
   - With three rows inside 24 h whose sum pushes the day over 9,500, it returns the 24-h exit of the oldest row that has to leave.
   - `OM_WEIGHT_PER_RESORT` is close to `DET_WEIGHT + ENS_WEIGHT` to 2 places.
   - The workflow text test: `update.yml` declares `from_app:` under `workflow_dispatch` inputs with `type: boolean`, and the budget step's `if:` contains `inputs.from_app`.
-- [ ] **Shared module:**
+- [x] **Shared module:**
   - Move `OmLogRow`, `parseOmLog`, `budgetCheck`, the limits and `RETRY_MARGIN` to `shared/omBudget.ts`, and add `OM_WEIGHT_PER_RESORT` and `nextRefreshAt`.
   - `nextRefreshAt`'s candidates are `now` plus each row's `at + 3_600_000` and `at + 86_400_000` that is after `now`, sorted. Return the first where `budgetCheck(rows, t, w).defer` is false, or the last candidate.
-- [ ] **Re-export:** `pipeline/sources/omBudget.ts` re-exports them with `export { … } from '../../shared/omBudget'`, so `scripts/slotCheck.ts`, `scripts/omBudget.ts` and the tests keep their imports.
-- [ ] **Deferral note:** `scripts/omBudget.ts` writes `This push deploys with the next scheduled run.` for `GITHUB_EVENT_NAME=push`, and otherwise `Nothing was updated; the next scheduled run will update.`
-- [ ] **`update.yml`:**
+- [x] **Re-export:** `pipeline/sources/omBudget.ts` re-exports them with `export { … } from '../../shared/omBudget'`, so `scripts/slotCheck.ts`, `scripts/omBudget.ts` and the tests keep their imports.
+- [x] **Deferral note:** `scripts/omBudget.ts` writes `This push deploys with the next scheduled run.` for `GITHUB_EVENT_NAME=push`, and otherwise `Nothing was updated; the next scheduled run will update.`
+- [x] **`update.yml`:**
   - Add the input `from_app: { description: Started from the app's Refresh button (goes through the Open-Meteo budget check), type: boolean, default: false }`.
   - Change the budget step's `if:` to `(github.event_name == 'push' && steps.mode.outputs.mode == 'full') || inputs.from_app`.
   - Update the comments: the header line about manual runs, and "Scheduled and manual runs never defer" becomes "Scheduled runs and runs started on GitHub never defer; runs from the app's Refresh button do".
-- [ ] **Checks:** `npx vitest run test/pipeline`, then `actionlint .github/workflows/update.yml`.
-- [ ] **Commit:** "Budget check in shared/; app-started runs go through it".
+- [x] **Checks:** `npx vitest run test/pipeline`, then `actionlint .github/workflows/update.yml`.
+- [x] **Commit:** "Budget check in shared/; app-started runs go through it".
 
 ## T2. GitHub client logic (`src/lib/refresh.ts`)
 

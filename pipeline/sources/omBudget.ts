@@ -91,44 +91,14 @@ export const omPacer = new OmPacer({ perMinute: 450, maxInFlight: 4, enabled: ()
 
 // --- Daily budget across runs -----------------------------------------------------
 
+// The budget check itself lives in shared/ so the app's Refresh button makes the same call.
+export { budgetCheck, DAY_LIMIT, HOUR_LIMIT, type OmLogRow, parseOmLog, RETRY_MARGIN } from '../../shared/omBudget';
+
 export const OM_LOG_HEADER = 'timestamp,trigger,weighted_calls';
-/** Retries added 15% on the 2026-10-23 21:49 run (178 of 1,311). */
-export const RETRY_MARGIN = 1.15;
-/** Under the free 10,000/day and 5,000/hour, with room for a run that retries more than usual. */
-export const DAY_LIMIT = 9_500;
-export const HOUR_LIMIT = 4_900;
-
-export interface OmLogRow {
-  at: Date;
-  trigger: string;
-  weight: number;
-}
-
-export function parseOmLog(csv: string): OmLogRow[] {
-  return csv
-    .split('\n')
-    .map((line) => line.trim().split(','))
-    .filter((f) => f.length === 3)
-    .map(([ts, trigger, w]) => ({ at: new Date(ts), trigger, weight: Number(w) }))
-    .filter((r) => !Number.isNaN(r.at.getTime()) && Number.isFinite(r.weight));
-}
 
 export const omLogLine = (at: Date, trigger: string, weight: number): string => `${at.toISOString()},${trigger},${Math.round(weight)}`;
 
 export function appendOmLog(path: string, at: Date, trigger: string, weight: number): void {
   if (!existsSync(path)) appendFileSync(path, `${OM_LOG_HEADER}\n`);
   appendFileSync(path, `${omLogLine(at, trigger, weight)}\n`);
-}
-
-/**
- * Whether a full run now would push the last 24 hours or 60 minutes over budget. `runWeight`
- * is the run's weight before retries (resorts × DET_WEIGHT + ENS_WEIGHT; the caller passes
- * it, since openMeteo.ts imports this module).
- */
-export function budgetCheck(rows: OmLogRow[], now: Date, runWeight: number): { day: number; hour: number; estimate: number; defer: boolean } {
-  const since = (ms: number) => rows.filter((r) => now.getTime() - r.at.getTime() < ms).reduce((s, r) => s + r.weight, 0);
-  const day = since(86_400_000);
-  const hour = since(3_600_000);
-  const estimate = Math.round(runWeight * RETRY_MARGIN);
-  return { day, hour, estimate, defer: day + estimate > DAY_LIMIT || hour + estimate > HOUR_LIMIT };
 }

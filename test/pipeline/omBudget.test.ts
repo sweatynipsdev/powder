@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { appendOmLog, budgetCheck, OM_LOG_HEADER, type OmLogRow, OmPacer, omWeight, parseOmLog } from '../../pipeline/sources/omBudget';
 import { DET_WEIGHT, ENS_WEIGHT } from '../../pipeline/sources/openMeteo';
+import { nextRefreshAt, OM_WEIGHT_PER_RESORT } from '../../shared/omBudget';
 
 describe('Open-Meteo request weight', () => {
   it('counts our two requests the way Open-Meteo does', () => {
@@ -119,6 +120,40 @@ describe('daily budget across runs', () => {
 
   it('never defers on an empty log (the first run after this ships)', () => {
     expect(budgetCheck([], now, 41 * 54)).toEqual({ day: 0, hour: 0, estimate: 2546, defer: false });
+  });
+
+  describe("when the next full run is allowed (the app's Refresh button)", () => {
+    const w = 41 * OM_WEIGHT_PER_RESORT;
+    const at = (min: number) => new Date(now.getTime() + min * 60_000);
+
+    it('is now when nothing blocks it', () => {
+      expect(nextRefreshAt([], now, w)).toEqual(now);
+      expect(nextRefreshAt([row(90, 2600)], now, w)).toEqual(now);
+    });
+
+    it('is the moment a recent run leaves the hour window', () => {
+      expect(nextRefreshAt([row(10, 2600)], now, w)).toEqual(at(50));
+      const almost = { at: new Date(now.getTime() - 3_600_000 + 1), trigger: 'schedule', weight: 2600 };
+      expect(nextRefreshAt([almost], now, w)).toEqual(new Date(now.getTime() + 1));
+    });
+
+    it('waits for as many runs to leave the 24 hours as it takes', () => {
+      // 8,000 + 2,543 is over 9,500; dropping the 1,000 isn't enough, dropping the next 3,500 is.
+      const rows = [row(23 * 60, 1000), row(22 * 60, 3500), row(21 * 60, 3500)];
+      expect(nextRefreshAt(rows, now, w)).toEqual(at(120));
+    });
+
+    it("uses the workflow's per-resort weight", () => {
+      expect(OM_WEIGHT_PER_RESORT).toBeCloseTo(DET_WEIGHT + ENS_WEIGHT, 2);
+    });
+  });
+
+  it('sends runs from the app through the budget check (update.yml)', () => {
+    const yml = readFileSync(new URL('../../.github/workflows/update.yml', import.meta.url), 'utf8');
+    const dispatch = yml.slice(yml.indexOf('workflow_dispatch:'), yml.indexOf('\npermissions:'));
+    expect(dispatch).toMatch(/from_app:\n(?: {8}.*\n)*? {8}type: boolean\n/);
+    const budget = yml.slice(yml.indexOf('- name: Check the Open-Meteo budget'));
+    expect(budget.match(/\n\s+if: (.*)/)?.[1]).toContain('inputs.from_app');
   });
 
   it('writes the header once, then one line per run', () => {
