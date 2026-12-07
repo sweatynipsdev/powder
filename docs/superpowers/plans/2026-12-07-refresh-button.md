@@ -268,8 +268,8 @@ export function reloadData(): Promise<void>;
 - Modify: `scripts/e2e.ts`.
 
 **Steps:**
-- [ ] **Main WebKit context:** route `https://api.github.com/**` to record every call and fulfill 599. Check `the app makes no GitHub calls without a token` and `no Refresh button without a token`. Add a `settings` screenshot via the footer link.
-- [ ] **New WebKit context "refresh"**, using `page.clock.install()`:
+- [x] **Main WebKit context:** route `https://api.github.com/**` to record every call and fulfill 599. Check `the app makes no GitHub calls without a token` and `no Refresh button without a token`. Add a `settings` screenshot via the footer link.
+- [x] **New WebKit context "refresh"**, using `page.clock.install()`:
   - **Routes:**
     - The catch-all (registered first).
     - `GET …/repos/sweatynipsdev/powder` → 200.
@@ -283,8 +283,8 @@ export function reloadData(): Promise<void>;
   - **Blocked:** reload with a log row of 2,600 weight 10 min old → the button is disabled and `Next refresh possible` shows.
   - **401:** dispatch → 401 → the text contains `paste a new one in Settings`.
   - **Remove:** Settings → Remove → the token field is back.
-- [ ] **Checks:** `npm run build && npm run e2e`, then look at `screens/settings.png` and `screens/refresh-running.png`.
-- [ ] **Commit:** "Refresh: browser checks".
+- [x] **Checks:** `npm run build && npm run e2e`, then look at `screens/settings.png` and `screens/refresh-running.png`.
+- [x] **Commit:** "Refresh: browser checks".
 
 ## T6. Docs
 

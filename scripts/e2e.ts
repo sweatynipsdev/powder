@@ -4,6 +4,8 @@
 //   3. Tapping works: a timeline day opens its details, the model chart shows a tooltip
 //   4. Offline: once the service worker has cached the app and data, the app still loads
 //      with the network off and says it's showing cached data.
+//   5. The Refresh button against a mocked GitHub (never the real one): Settings, a tap
+//      from queued to new data, a budget block, a rejected token, and Remove.
 //
 //   npm run e2e [-- <screenshot dir>]     (default: screens/, gitignored)
 //   E2E_URL=https://you.github.io/powder/ npm run e2e    check the deployed site instead
@@ -22,6 +24,8 @@ const out = process.argv[2] ?? 'screens';
 mkdirSync(out, { recursive: true });
 
 const HOME = '.fav';
+/** GitHub's API and raw file host: the Refresh button's only outside calls. */
+const GITHUB = /^https:\/\/(api\.github\.com|raw\.githubusercontent\.com)\//;
 const SUMMARY = 'section[aria-label="Snow summary"]';
 
 const failures: string[] = [];
@@ -47,6 +51,12 @@ try {
   const page = await ctx.newPage();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  // A phone without a Refresh token never talks to GitHub: record and refuse anything that tries.
+  const ghCalls: string[] = [];
+  await ctx.route(GITHUB, (route) => {
+    ghCalls.push(route.request().url());
+    return route.fulfill({ status: 599 });
+  });
 
   // A fresh phone starts on the default resorts, with a nudge to pick its own.
   await page.goto(URL);
@@ -64,6 +74,7 @@ try {
     ['mammoth-report', '#/r/mammoth/report', '.section-title'],
     ['mammoth-forecast', '#/r/mammoth/forecast', '.post'],
     ['bigbear-summary', '#/r/bigbear', SUMMARY],
+    ['settings', '#/settings', 'form'],
   ];
   const wide: string[] = [];
   for (const [name, hash, ready] of screens) {
@@ -245,8 +256,126 @@ try {
     "Whistler's avalanche card shows Avalanche Canada's rating but not its text",
   );
 
+  await page.goto(URL + '#/');
+  await page.waitForSelector(HOME);
+  check((await page.locator('.refresh button').count()) === 0, 'no Refresh button without a token');
+  check((await page.locator('footer a[href="#/settings"]').count()) === 1, 'the Favorites footer links to Settings');
+  check(ghCalls.length === 0, `the app makes no GitHub calls without a token${ghCalls.length ? `: ${ghCalls.join(', ')}` : ''}`);
+
   check(errors.length === 0, `no page errors${errors.length ? `: ${errors.join('; ')}` : ''}`);
   await ctx.close();
+
+  // --- Refresh button (WebKit, GitHub mocked, fake clock) ------------------------------
+  // Every GitHub request is answered here and anything not mocked is refused, so this can
+  // never start a real run.
+  {
+    const rctx = await wk.newContext({ ...devices['iPhone 14'], colorScheme: 'dark', serviceWorkers: 'block' });
+    const rp = await rctx.newPage();
+    const rerrors: string[] = [];
+    rp.on('pageerror', (e) => rerrors.push(e.message));
+    const REPO_API = 'https://api.github.com/repos/sweatynipsdev/powder';
+    const RUN_PAGE = 'https://github.com/sweatynipsdev/powder/actions/runs/123';
+    const LOG_HEADER = 'timestamp,trigger,weighted_calls\n';
+    const unmocked: string[] = [];
+    const dispatched: { auth: string | undefined; body: unknown }[] = [];
+    let dispatchStatus = 200;
+    let runCalls = 0;
+    let omLog = LOG_HEADER;
+    const run = (status: string, conclusion: string | null) => ({ id: 123, status, conclusion, created_at: new Date().toISOString(), html_url: RUN_PAGE });
+
+    await rctx.route(GITHUB, (route) => {
+      unmocked.push(`${route.request().method()} ${route.request().url()}`);
+      return route.fulfill({ status: 599 });
+    });
+    await rctx.route((u) => u.href === REPO_API, (route) => route.fulfill({ json: { full_name: 'sweatynipsdev/powder' } }));
+    await rctx.route((u) => u.href === `${REPO_API}/actions/workflows/update.yml/runs?per_page=10`, (route) => route.fulfill({ json: { workflow_runs: [] } }));
+    await rctx.route((u) => u.href === `${REPO_API}/actions/workflows/update.yml/dispatches`, (route) => {
+      dispatched.push({ auth: route.request().headers().authorization, body: route.request().postDataJSON() });
+      return dispatchStatus === 200
+        ? route.fulfill({ json: { workflow_run_id: 123, run_url: `${REPO_API}/actions/runs/123`, html_url: RUN_PAGE } })
+        : route.fulfill({ status: dispatchStatus, json: { message: 'Bad credentials' } });
+    });
+    await rctx.route((u) => u.href === `${REPO_API}/actions/runs/123`, (route) => {
+      runCalls++;
+      return route.fulfill({ json: runCalls === 1 ? run('queued', null) : runCalls === 2 ? run('in_progress', null) : run('completed', 'success') });
+    });
+    await rctx.route((u) => u.href === 'https://raw.githubusercontent.com/sweatynipsdev/powder/main/logs/openmeteo.csv', (route) =>
+      route.fulfill({ body: omLog, contentType: 'text/plain' }),
+    );
+    // Once the run has finished, data.json carries the new generatedAt.
+    await rctx.route('**/data/data.json', async (route) => {
+      const res = await route.fetch();
+      const json = await res.json();
+      if (runCalls >= 3) json.generatedAt = new Date().toISOString();
+      return route.fulfill({ response: res, json });
+    });
+
+    const seen = (text: string) =>
+      rp
+        .getByText(text)
+        .first()
+        .waitFor({ timeout: 10_000 })
+        .then(() => true, () => false);
+    const button = rp.locator('.refresh button');
+    const home = async () => {
+      await rp.reload();
+      await rp.waitForSelector(HOME);
+      await button.waitFor({ timeout: 10_000 }).catch(() => null);
+      await rp.waitForFunction(() => !(document.querySelector('.refresh button') as HTMLButtonElement | null)?.disabled, null, { timeout: 5_000 }).catch(() => null);
+    };
+
+    await rp.clock.install();
+    await rp.goto(URL + '#/settings');
+    await rp.waitForSelector('form');
+    await rp.fill('#token', '  github_pat_e2etest1234 ');
+    await rp.getByRole('button', { name: 'Save' }).tap();
+    check(
+      (await seen('Saved. GitHub accepted the token.')) && (await seen('Token saved (…1234)')),
+      'Settings checks the token with GitHub, saves it, and shows only its last 4 characters',
+    );
+    await rp.screenshot({ path: join(out, 'settings-saved.png') });
+
+    // Tap: queued → updating → the new data loads.
+    await rp.goto(URL + '#/');
+    await home();
+    check(await button.isEnabled(), 'with a token saved, Favorites has a Refresh now button');
+    await rp.screenshot({ path: join(out, 'refresh-ready.png') });
+    await button.tap();
+    check(await seen('Refresh queued on GitHub…'), 'a tap starts a run and shows it queued');
+    check(
+      dispatched.length === 1 && dispatched[0].auth === 'Bearer github_pat_e2etest1234' && JSON.stringify(dispatched[0].body) === '{"ref":"main","inputs":{"from_app":"true"}}',
+      `the run is dispatched on main with from_app and the cleaned token (${JSON.stringify(dispatched)})`,
+    );
+    await rp.clock.fastForward(20_000);
+    check(await seen('Updating · about 12 min'), 'the line follows the run: updating');
+    await rp.screenshot({ path: join(out, 'refresh-running.png') });
+    await rp.clock.fastForward(20_000);
+    check(await seen('Updated just now'), 'when the run finishes, the new data loads ("Updated just now")');
+
+    // A refresh the Open-Meteo budget would defer: blocked, with the time it frees up.
+    omLog = `${LOG_HEADER}${new Date(Date.now() - 10 * 60_000).toISOString()},workflow_dispatch,2600\n`;
+    await home();
+    check((await seen('next refresh possible')) && (await button.isDisabled()), 'when the budget would defer a run, the button is disabled and says when');
+    await rp.screenshot({ path: join(out, 'refresh-blocked.png') });
+
+    // An expired token says where to fix it.
+    omLog = LOG_HEADER;
+    dispatchStatus = 401;
+    await home();
+    await button.tap();
+    check(await seen('paste a new one in Settings'), 'a rejected token points to Settings');
+
+    await rp.goto(URL + '#/settings');
+    await rp.getByRole('button', { name: 'Remove' }).tap();
+    check((await rp.locator('#token').count()) === 1 && (await seen('Token removed.')), 'Remove forgets the token');
+    await rp.goto(URL + '#/');
+    await rp.waitForSelector(HOME);
+    check((await button.count()) === 0, 'after Remove, the Refresh button is gone');
+
+    check(unmocked.length === 0, `the refresh checks only reach the mocked GitHub${unmocked.length ? `: ${unmocked.join(', ')}` : ''}`);
+    check(rerrors.length === 0, `no page errors in the refresh checks${rerrors.length ? `: ${rerrors.join('; ')}` : ''}`);
+    await rctx.close();
+  }
 
   // Always dark: a phone in light mode still gets the dark app.
   const light = await wk.newContext({ ...devices['iPhone 14'], colorScheme: 'light', serviceWorkers: 'block' });
