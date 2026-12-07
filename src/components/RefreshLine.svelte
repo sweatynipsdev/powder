@@ -20,11 +20,12 @@
     return () => clearInterval(t);
   });
 
-  // With a token, check the Open-Meteo budget up front (and again after new data), so a
-  // button that would only start a deferred run says when the next refresh is possible.
+  // With a token, check the Open-Meteo budget up front, so a button that would only start a
+  // deferred run says when the next refresh is possible. (After a refresh lands,
+  // refresh.svelte.ts re-checks on its own.)
   $effect(() => {
-    const resorts = index.resorts.length;
-    if (refresh.token) untrack(() => void checkBudget(resorts));
+    const current = index;
+    if (refresh.token) untrack(() => void checkBudget(current));
   });
 
   let updated = $derived(`Updated ${timeAgo(index.generatedAt, now)}`);
@@ -50,7 +51,7 @@
 
   function tap() {
     now = Date.now();
-    void startRefresh(index.generatedAt, index.resorts.length);
+    void startRefresh(index);
   }
 </script>
 

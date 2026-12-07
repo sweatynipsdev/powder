@@ -281,7 +281,16 @@ try {
     let dispatchStatus = 200;
     let runCalls = 0;
     let omLog = LOG_HEADER;
-    const run = (status: string, conclusion: string | null) => ({ id: 123, status, conclusion, created_at: new Date().toISOString(), html_url: RUN_PAGE });
+    /** The new data.json's generatedAt, once the mocked run has finished. */
+    let newDataAt: string | null = null;
+    const run = (status: string, conclusion: string | null) => ({
+      id: 123,
+      status,
+      conclusion,
+      event: 'workflow_dispatch',
+      created_at: new Date().toISOString(),
+      html_url: RUN_PAGE,
+    });
 
     await rctx.route(GITHUB, (route) => {
       unmocked.push(`${route.request().method()} ${route.request().url()}`);
@@ -297,6 +306,7 @@ try {
     });
     await rctx.route((u) => u.href === `${REPO_API}/actions/runs/123`, (route) => {
       runCalls++;
+      if (runCalls === 3) newDataAt = new Date().toISOString();
       return route.fulfill({ json: runCalls === 1 ? run('queued', null) : runCalls === 2 ? run('in_progress', null) : run('completed', 'success') });
     });
     await rctx.route((u) => u.href === 'https://raw.githubusercontent.com/sweatynipsdev/powder/main/logs/openmeteo.csv', (route) =>
@@ -306,7 +316,7 @@ try {
     await rctx.route('**/data/data.json', async (route) => {
       const res = await route.fetch();
       const json = await res.json();
-      if (runCalls >= 3) json.generatedAt = new Date().toISOString();
+      if (newDataAt) json.generatedAt = newDataAt;
       return route.fulfill({ response: res, json });
     });
 
@@ -343,20 +353,29 @@ try {
     await button.tap();
     check(await seen('Refresh queued on GitHub…'), 'a tap starts a run and shows it queued');
     check(
-      dispatched.length === 1 && dispatched[0].auth === 'Bearer github_pat_e2etest1234' && JSON.stringify(dispatched[0].body) === '{"ref":"main","inputs":{"from_app":"true"}}',
-      `the run is dispatched on main with from_app and the cleaned token (${JSON.stringify(dispatched)})`,
+      dispatched.length === 1 &&
+        dispatched[0].auth === 'Bearer github_pat_e2etest1234' &&
+        JSON.stringify(dispatched[0].body) === '{"ref":"main","inputs":{"from_app":"true"},"return_run_details":true}',
+      `the run is dispatched on main with from_app, asking for its id back, with the cleaned token (${JSON.stringify(dispatched)})`,
     );
     await rp.clock.fastForward(20_000);
     check(await seen('Updating · about 12 min'), 'the line follows the run: updating');
     await rp.screenshot({ path: join(out, 'refresh-running.png') });
     await rp.clock.fastForward(20_000);
     check(await seen('Updated just now'), 'when the run finishes, the new data loads ("Updated just now")');
+    // The log copy (header only here, as when GitHub's cache is behind) doesn't have the run
+    // yet; the run behind the new data still blocks the next one for an hour.
+    check(
+      (await seen('next refresh possible')) && (await button.isDisabled()),
+      'right after a refresh, without reloading, the button is blocked until the budget allows another',
+    );
+    await rp.screenshot({ path: join(out, 'refresh-blocked.png') });
 
-    // A refresh the Open-Meteo budget would defer: blocked, with the time it frees up.
+    // A refresh the Open-Meteo budget would defer, from the log alone: blocked, with the time.
+    newDataAt = null;
     omLog = `${LOG_HEADER}${new Date(Date.now() - 10 * 60_000).toISOString()},workflow_dispatch,2600\n`;
     await home();
-    check((await seen('next refresh possible')) && (await button.isDisabled()), 'when the budget would defer a run, the button is disabled and says when');
-    await rp.screenshot({ path: join(out, 'refresh-blocked.png') });
+    check((await seen('next refresh possible')) && (await button.isDisabled()), 'when the logged runs would defer a run, the button is disabled and says when');
 
     // An expired token says where to fix it.
     omLog = LOG_HEADER;

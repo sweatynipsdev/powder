@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   API,
@@ -8,6 +9,8 @@ import {
   dispatchUpdate,
   errorFrom,
   errorText,
+  FETCH_STEP,
+  fetchSkipped,
   findActiveRun,
   getRun,
   OM_LOG_URL,
@@ -49,10 +52,11 @@ function fakeFetch(...script: (Response | Error)[]) {
 const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...headers } });
 const text = (status: number, body: string, headers: Record<string, string> = {}) => new Response(body, { status, headers });
-const run = (id: number, status: string, createdAt: string, conclusion: string | null = null) => ({
+const run = (id: number, status: string, createdAt: string, conclusion: string | null = null, event = 'schedule') => ({
   id,
   status,
   conclusion,
+  event,
   created_at: createdAt,
   html_url: `https://github.com/sweatynipsdev/powder/actions/runs/${id}`,
 });
@@ -138,10 +142,18 @@ describe('finding a run already going', () => {
     const r = await findActiveRun(TOKEN, f);
     expect(r).toEqual({
       ok: true,
-      value: { id: 25, status: 'queued', conclusion: null, createdAt: '2026-12-07T19:00:00Z', htmlUrl: 'https://github.com/sweatynipsdev/powder/actions/runs/25' },
+      value: { id: 25, status: 'queued', conclusion: null, event: 'schedule', createdAt: '2026-12-07T19:00:00Z', htmlUrl: 'https://github.com/sweatynipsdev/powder/actions/runs/25' },
     });
     expect(calls[0].url).toBe(`${API}/repos/sweatynipsdev/powder/actions/workflows/update.yml/runs?per_page=10`);
     authed(calls[0]);
+  });
+
+  it('can look only for an app-started run (after a 204), never a scheduled one', async () => {
+    const runs = {
+      workflow_runs: [run(40, 'queued', '2026-12-07T21:31:00Z', null, 'schedule'), run(39, 'queued', '2026-12-07T21:30:05Z', null, 'workflow_dispatch')],
+    };
+    const r = await findActiveRun(TOKEN, fakeFetch(json(200, runs)).f, (x) => x.event === 'workflow_dispatch');
+    expect(r.ok && r.value?.id).toBe(39);
   });
 
   it('counts a run waiting in the concurrency group as going, so a tap never cancels it', async () => {
@@ -158,7 +170,7 @@ describe('finding a run already going', () => {
 });
 
 describe('starting a run', () => {
-  it('dispatches update.yml on main with from_app and returns the new run', async () => {
+  it('dispatches update.yml on main with from_app, asking for the new run back', async () => {
     const { f, calls } = fakeFetch(
       json(200, {
         workflow_run_id: 123,
@@ -171,7 +183,8 @@ describe('starting a run', () => {
     expect(c.url).toBe(`${API}/repos/sweatynipsdev/powder/actions/workflows/update.yml/dispatches`);
     expect(c.method).toBe('POST');
     expect(c.headers['content-type']).toBe('application/json');
-    expect(JSON.parse(c.body ?? '')).toEqual({ ref: 'main', inputs: { from_app: 'true' } });
+    // Without return_run_details GitHub answers 204 with no run id (gh CLI sends it too).
+    expect(JSON.parse(c.body ?? '')).toEqual({ ref: 'main', inputs: { from_app: 'true' }, return_run_details: true });
     authed(c);
   });
 
@@ -190,22 +203,59 @@ describe('following a run', () => {
     const { f, calls } = fakeFetch(json(200, run(123, 'completed', '2026-12-07T21:00:00Z', 'success')));
     expect(await getRun(TOKEN, 123, f)).toEqual({
       ok: true,
-      value: { id: 123, status: 'completed', conclusion: 'success', createdAt: '2026-12-07T21:00:00Z', htmlUrl: 'https://github.com/sweatynipsdev/powder/actions/runs/123' },
+      value: {
+        id: 123,
+        status: 'completed',
+        conclusion: 'success',
+        event: 'schedule',
+        createdAt: '2026-12-07T21:00:00Z',
+        htmlUrl: 'https://github.com/sweatynipsdev/powder/actions/runs/123',
+      },
     });
     expect(calls[0].url).toBe(`${API}/repos/sweatynipsdev/powder/actions/runs/123`);
     authed(calls[0]);
   });
 
-  const done = (conclusion: string): RunInfo => ({ id: 1, status: 'completed', conclusion, htmlUrl: '', createdAt: '' });
+  const jobs = (fetch: string) => ({
+    jobs: [
+      { name: 'slot', steps: [] },
+      {
+        name: 'update',
+        steps: [
+          { name: 'Check the Open-Meteo budget', conclusion: 'success' },
+          { name: FETCH_STEP, conclusion: fetch },
+        ],
+      },
+    ],
+  });
+
+  it("reads the run's steps to tell a budget hold from a run that fetched", async () => {
+    const { f, calls } = fakeFetch(json(200, jobs('skipped')));
+    expect(await fetchSkipped(TOKEN, 123, f)).toEqual({ ok: true, value: true });
+    expect(calls[0].url).toBe(`${API}/repos/sweatynipsdev/powder/actions/runs/123/jobs`);
+    authed(calls[0]);
+    expect(await fetchSkipped(TOKEN, 123, fakeFetch(json(200, jobs('success'))).f)).toEqual({ ok: true, value: false });
+    expect(await fetchSkipped(TOKEN, 123, fakeFetch(json(200, { jobs: [] })).f)).toEqual({ ok: true, value: null });
+  });
+
+  it('names a step update.yml really has', () => {
+    const yml = readFileSync(new URL('../../.github/workflows/update.yml', import.meta.url), 'utf8');
+    expect(yml).toContain(`- name: ${FETCH_STEP}\n`);
+  });
+
+  const done = (conclusion: string): RunInfo => ({ id: 1, status: 'completed', conclusion, htmlUrl: '', createdAt: '', event: 'workflow_dispatch' });
 
   it('says what a finished run did', () => {
-    expect(classifyFinished(done('success'), true, true)).toBe('updated');
-    expect(classifyFinished(done('success'), false, true)).toBe('updated');
-    expect(classifyFinished(done('success'), true, false)).toBe('deferred');
-    expect(classifyFinished(done('success'), false, false)).toBe('no-new-data');
-    expect(classifyFinished(done('failure'), true, true)).toBe('failed');
-    expect(classifyFinished(done('cancelled'), false, false)).toBe('failed');
+    expect(classifyFinished(done('success'), true, true, null)).toBe('updated');
+    expect(classifyFinished(done('success'), false, true, null)).toBe('updated');
+    expect(classifyFinished(done('success'), true, false, true)).toBe('deferred');
+    expect(classifyFinished(done('success'), true, false, false)).toBe('not-loaded');
+    expect(classifyFinished(done('success'), true, false, null)).toBe('not-loaded');
+    expect(classifyFinished(done('success'), false, false, null)).toBe('no-new-data');
+    expect(classifyFinished(done('failure'), true, true, null)).toBe('failed');
+    expect(classifyFinished(done('cancelled'), false, false, null)).toBe('failed');
     expect(outcomeText('deferred')).toBe('Skipped by the Open-Meteo budget check.');
+    expect(outcomeText('not-loaded')).toBe("The update finished, but the new forecasts haven't loaded yet. Reopen the app in a minute.");
     expect(outcomeText('no-new-data')).toBe('That update finished without new forecasts.');
     expect(outcomeText('failed')).toBe('The update failed on GitHub.');
   });
@@ -215,21 +265,36 @@ describe('the Open-Meteo budget, before tapping', () => {
   const now = new Date('2026-12-07T21:30:00Z');
   const log = (rows: string) => text(200, `timestamp,trigger,weighted_calls\n${rows}`);
 
+  const OLD_DATA = '2026-12-07T08:27:00.000Z';
+
   it('blocks until a recent run leaves the hour window, reading the public log without the token', async () => {
     const { f, calls } = fakeFetch(log('2026-12-07T21:20:00.000Z,workflow_dispatch,2600\n'));
-    expect(await budgetGate(now, 41, f)).toEqual(new Date('2026-12-07T22:20:00.000Z'));
+    expect(await budgetGate(now, 41, OLD_DATA, f)).toEqual(new Date('2026-12-07T22:20:00.000Z'));
     expect(calls[0].url).toBe(OM_LOG_URL);
     expect(calls[0].headers.authorization).toBeUndefined();
     expect(calls[0].cache).toBe('no-store');
   });
 
   it('allows a run when the budget has room', async () => {
-    expect(await budgetGate(now, 41, fakeFetch(log('2026-12-07T08:27:00.000Z,schedule,2549\n')).f)).toBeNull();
+    expect(await budgetGate(now, 41, OLD_DATA, fakeFetch(log(`${OLD_DATA},schedule,2549\n`)).f)).toBeNull();
+  });
+
+  it("counts the run behind the data on screen before its row reaches the (cached) log", async () => {
+    // A refresh landed at 21:20; the log copy is from before its row was committed.
+    expect(await budgetGate(now, 41, '2026-12-07T21:20:00.000Z', fakeFetch(log(`${OLD_DATA},schedule,2549\n`)).f)).toEqual(
+      new Date('2026-12-07T22:20:00.000Z'),
+    );
+  });
+
+  it("doesn't count that run twice once its row is in", async () => {
+    // 3,500 + 3,000 + 2,543 is under 9,500; counting the 18:30 run again would go over.
+    const rows = '2026-12-07T16:30:00.000Z,schedule,3500\n2026-12-07T18:30:00.000Z,workflow_dispatch,3000\n';
+    expect(await budgetGate(now, 41, '2026-12-07T18:30:00.000Z', fakeFetch(log(rows)).f)).toBeNull();
   });
 
   it("doesn't block when the log can't be read (the workflow still checks)", async () => {
-    expect(await budgetGate(now, 41, fakeFetch(new TypeError('Load failed')).f)).toBeNull();
-    expect(await budgetGate(now, 41, fakeFetch(text(404, '')).f)).toBeNull();
+    expect(await budgetGate(now, 41, OLD_DATA, fakeFetch(new TypeError('Load failed')).f)).toBeNull();
+    expect(await budgetGate(now, 41, OLD_DATA, fakeFetch(text(404, '')).f)).toBeNull();
   });
 });
 
@@ -266,23 +331,25 @@ describe('waiting for the new data to show up', () => {
     return { load, sleep, loads: () => loads, sleeps };
   }
 
-  it('stops as soon as generatedAt changes', async () => {
+  const isNew = (v: string) => v !== 'old';
+
+  it('returns the new copy as soon as generatedAt changes', async () => {
     const s = script('old', 'old', 'new');
-    expect(await waitForNewData(s.load, 'old', s.sleep)).toBe(true);
+    expect(await waitForNewData(s.load, isNew, s.sleep)).toBe('new');
     expect(s.loads()).toBe(3);
     expect(s.sleeps).toEqual([15_000, 15_000]);
   });
 
   it('tries 4 times, 15 s apart, before saying nothing changed', async () => {
     const s = script();
-    expect(await waitForNewData(s.load, 'old', s.sleep)).toBe(false);
+    expect(await waitForNewData(s.load, isNew, s.sleep)).toBeNull();
     expect(s.loads()).toBe(4);
     expect(s.sleeps).toEqual([15_000, 15_000, 15_000]);
   });
 
   it('counts a failed load as unchanged and keeps trying', async () => {
     const s = script(new Error('offline'), 'new');
-    expect(await waitForNewData(s.load, 'old', s.sleep)).toBe(true);
+    expect(await waitForNewData(s.load, isNew, s.sleep)).toBe('new');
     expect(s.loads()).toBe(2);
   });
 });

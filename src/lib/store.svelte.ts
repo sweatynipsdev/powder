@@ -50,12 +50,12 @@ export async function ensureResorts(ids: string[]): Promise<void> {
 }
 
 /**
- * After a refresh: fetch data.json and every resort already loaded again. What's on screen stays
- * until each new file arrives, and a resort that fails keeps its old data.
+ * After a refresh: take the new data.json (or fetch it) and fetch every resort already loaded
+ * again. What's on screen stays until each new file arrives, and a resort that fails keeps
+ * its old data.
  */
-export async function reloadData(): Promise<void> {
-  const index = await loadIndex();
-  store.index = index;
+export async function reloadData(fresh?: DataIndex): Promise<void> {
+  store.index = fresh ?? (await loadIndex());
   store.error = null;
   indexPromise = Promise.resolve();
   const ids = Object.keys(store.resorts);

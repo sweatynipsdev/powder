@@ -18,7 +18,8 @@ A **Refresh now** button in the app that starts the "Update forecasts" workflow,
 
 - **Repo and workflow:** `sweatynipsdev/powder`, workflow file `update.yml`, ref `main`.
 - **GitHub API:** base `https://api.github.com`. Headers on every call: `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`, `Authorization: Bearer <token>`.
-  - Dispatch: `POST /repos/sweatynipsdev/powder/actions/workflows/update.yml/dispatches`, body `{"ref":"main","inputs":{"from_app":"true"}}`. A 200 response carries `workflow_run_id` and `html_url`. A 204 with no body is handled too (see Failure handling).
+  - Dispatch: `POST /repos/sweatynipsdev/powder/actions/workflows/update.yml/dispatches`, body `{"ref":"main","inputs":{"from_app":"true"},"return_run_details":true}`. With `return_run_details` the 200 response carries `workflow_run_id` and `html_url`; without it GitHub answers 204 with no body. A 204 is handled too (see the data flow).
+  - Run steps: `GET /repos/sweatynipsdev/powder/actions/runs/<id>/jobs`. When step `Fetch and process forecast data` was skipped, the budget check held the run.
   - Active runs: `GET /repos/sweatynipsdev/powder/actions/workflows/update.yml/runs?per_page=10`. A run is active when its `status` is `queued`, `in_progress`, `pending`, `waiting` or `requested`.
   - One run: `GET /repos/sweatynipsdev/powder/actions/runs/<id>`.
   - Token check: `GET /repos/sweatynipsdev/powder`.
@@ -45,7 +46,8 @@ On Favorites, the "Updated …" line becomes a component. It shows the normal li
 | Running | `Updating · about 12 min, started 3 min ago` | Disabled |
 | Loading data | `Loading the new forecasts…` | Disabled |
 | Done | The ready line, which now reads `Updated just now` | **Refresh now** |
-| Deferred (our run, no new data) | `Skipped by the Open-Meteo budget check.` + **View run** | **Refresh now** |
+| Deferred (our run, fetch step skipped) | `Skipped by the Open-Meteo budget check.` + **View run** | **Refresh now** |
+| Our run fetched, but no new data showed | `The update finished, but the new forecasts haven't loaded yet. Reopen the app in a minute.` + **View run** | **Refresh now** |
 | Watched run, no new data | `That update finished without new forecasts.` + **View run** | **Refresh now** |
 | Run failed | `The update failed on GitHub.` + **View run** | **Refresh now** |
 | Watching for over 60 min | `Still running on GitHub after an hour.` + **View run** | **Refresh now** |
