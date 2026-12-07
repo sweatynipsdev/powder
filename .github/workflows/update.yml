@@ -64,7 +64,8 @@ jobs:
     # Pushes and manual runs skip `slot`. If the check itself fails, the update still runs.
     if: ${{ !cancelled() && needs.slot.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # A full update takes 11-13 minutes; the deploy's three attempts can add up to 17.
+    timeout-minutes: 45
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url || steps.deploy_retry.outputs.page_url || steps.deploy_last.outputs.page_url }}
@@ -165,29 +166,37 @@ jobs:
       # named github-pages") under a second after the upload, and the site kept older data
       # (actions/deploy-pages#451). Polling the REST artifacts API first doesn't help: it's a
       # different backend, and on 2026-11-25 it listed the artifact 0.4s before deploy-pages
-      # found none. A failed lookup creates no deployment, so retry the deploy itself, after 30s
-      # and then 90s. deploy-pages sets page_url once the deployment exists, so an empty one
-      # means nothing was deployed; a deployment that was created and then failed isn't retried.
+      # found none. Pages itself can also fail a deployment it accepted: on 2026-12-06 it
+      # answered "Deployment failed, try again later" 6s after the deployment was created. So
+      # retry the deploy itself on any failure, after 30s and then 90s. Each attempt is capped
+      # at 5 minutes (the action's default is 10) so three attempts fit in the job's timeout,
+      # which would otherwise cancel the job and skip the usage-log commit below.
       # Don't use "Re-run failed jobs" to recover: the re-run uploads a second github-pages
       # artifact and the lookup fails on the duplicate.
       - id: deploy
         if: steps.budget.outputs.defer != 'true'
         continue-on-error: true
         uses: actions/deploy-pages@v5
+        with:
+          timeout: 300000
       - name: Wait before retrying the deploy
-        if: steps.deploy.outcome == 'failure' && steps.deploy.outputs.page_url == ''
+        if: steps.deploy.outcome == 'failure'
         run: sleep 30
       - id: deploy_retry
-        if: steps.deploy.outcome == 'failure' && steps.deploy.outputs.page_url == ''
+        if: steps.deploy.outcome == 'failure'
         continue-on-error: true
         uses: actions/deploy-pages@v5
+        with:
+          timeout: 300000
       - name: Wait before the last deploy attempt
-        if: steps.deploy_retry.outcome == 'failure' && steps.deploy_retry.outputs.page_url == ''
+        if: steps.deploy_retry.outcome == 'failure'
         run: sleep 90
       - id: deploy_last
-        if: steps.deploy_retry.outcome == 'failure' && steps.deploy_retry.outputs.page_url == ''
+        if: steps.deploy_retry.outcome == 'failure'
         continue-on-error: true
         uses: actions/deploy-pages@v5
+        with:
+          timeout: 300000
       - name: Fail the job if no deploy attempt succeeded
         if: steps.deploy.outcome == 'failure' && steps.deploy_retry.outcome != 'success' && steps.deploy_last.outcome != 'success'
         run: |
