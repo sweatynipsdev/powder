@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T08:27:39.277Z",
+  "generatedAt": "2026-12-07T21:09:37.998Z",
   "minEvents": 6,
   "resorts": {
     "breckenridge": {
@@ -640,40 +640,40 @@
     },
     "solitude": {
       "gfs": {
-        "factor": 0.8,
-        "events": 29
+        "factor": 0.87,
+        "events": 31
       },
       "ecmwf": {
-        "factor": 0.96,
-        "events": 29
+        "factor": 1.04,
+        "events": 31
       },
       "icon": {
-        "factor": 0.88,
-        "events": 29
+        "factor": 0.95,
+        "events": 31
       },
       "gem": {
-        "factor": 0.88,
-        "events": 29
+        "factor": 0.94,
+        "events": 31
       },
       "aifs": {
-        "factor": 1.06,
-        "events": 29
+        "factor": 1.15,
+        "events": 31
       },
       "hrrr": {
-        "factor": 0.8,
-        "events": 29
+        "factor": 0.87,
+        "events": 31
       },
       "nam": {
         "factor": 0.6,
         "events": 7
       },
       "nbm": {
-        "factor": 0.95,
-        "events": 29
+        "factor": 1.03,
+        "events": 31
       },
       "nws": {
-        "factor": 1.05,
-        "events": 29
+        "factor": 1.13,
+        "events": 31
       }
     },
     "parkcity": {
@@ -746,36 +746,36 @@
     },
     "deervalley": {
       "gfs": {
-        "factor": 0.8,
-        "events": 29
+        "factor": 0.83,
+        "events": 31
       },
       "ecmwf": {
-        "factor": 0.95,
-        "events": 29
+        "factor": 0.99,
+        "events": 31
       },
       "icon": {
-        "factor": 0.97,
-        "events": 29
+        "factor": 1.01,
+        "events": 31
       },
       "gem": {
-        "factor": 1.52,
-        "events": 29
+        "factor": 1.59,
+        "events": 31
       },
       "aifs": {
-        "factor": 1.04,
-        "events": 29
+        "factor": 1.08,
+        "events": 31
       },
       "hrrr": {
-        "factor": 0.79,
-        "events": 29
+        "factor": 0.82,
+        "events": 31
       },
       "nbm": {
-        "factor": 1.15,
-        "events": 29
+        "factor": 1.2,
+        "events": 31
       },
       "nws": {
-        "factor": 1.22,
-        "events": 29
+        "factor": 1.27,
+        "events": 31
       }
     },
     "northstar": {
@@ -1052,36 +1052,36 @@
     },
     "abasin": {
       "gfs": {
-        "factor": 1.25,
-        "events": 24
+        "factor": 1.26,
+        "events": 26
       },
       "ecmwf": {
         "factor": 1.36,
-        "events": 24
+        "events": 26
       },
       "icon": {
         "factor": 1.32,
-        "events": 24
+        "events": 26
       },
       "gem": {
-        "factor": 1.04,
-        "events": 24
+        "factor": 1.07,
+        "events": 26
       },
       "aifs": {
-        "factor": 1.27,
-        "events": 24
+        "factor": 1.25,
+        "events": 26
       },
       "hrrr": {
-        "factor": 1.25,
-        "events": 24
+        "factor": 1.26,
+        "events": 26
       },
       "nbm": {
         "factor": 1.24,
-        "events": 24
+        "events": 26
       },
       "nws": {
-        "factor": 1.18,
-        "events": 24
+        "factor": 1.21,
+        "events": 26
       }
     },
     "copper": {
@@ -1154,36 +1154,36 @@
     },
     "winterpark": {
       "gfs": {
-        "factor": 1.06,
-        "events": 22
+        "factor": 1.27,
+        "events": 24
       },
       "ecmwf": {
-        "factor": 1.36,
-        "events": 22
+        "factor": 1.6,
+        "events": 24
       },
       "icon": {
-        "factor": 1.58,
-        "events": 22
+        "factor": 1.6,
+        "events": 24
       },
       "gem": {
-        "factor": 1.28,
-        "events": 22
+        "factor": 1.52,
+        "events": 24
       },
       "aifs": {
-        "factor": 1.39,
-        "events": 22
+        "factor": 1.59,
+        "events": 24
       },
       "hrrr": {
-        "factor": 1.03,
-        "events": 21
+        "factor": 1.25,
+        "events": 23
       },
       "nbm": {
-        "factor": 1.05,
-        "events": 22
+        "factor": 1.24,
+        "events": 24
       },
       "nws": {
-        "factor": 1.05,
-        "events": 22
+        "factor": 1.26,
+        "events": 24
       }
     },
     "snowsummit": {
