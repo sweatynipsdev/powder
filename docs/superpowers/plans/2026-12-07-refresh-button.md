@@ -301,9 +301,9 @@ export function reloadData(): Promise<void>;
 
 ## Finish
 
-- [ ] Whole-branch review with the `code-review` skill, pointed at the Rulings below. Fix every finding in one batch.
-- [ ] Final checks: `npm test`, `npm run typecheck`, `npm run build`, `npm run e2e`, and look at the screenshots.
-- [ ] Report the results and the rulings, then ask Mikey about merging and pushing. Pushing triggers a full update, because `update.yml` changes.
+- [x] Whole-branch review with the `code-review` skill, pointed at the Rulings below. Fix every finding in one batch.
+- [x] Final checks: `npm test`, `npm run typecheck`, `npm run build`, `npm run e2e`, and look at the screenshots.
+- [x] Report the results and the rulings, then ask Mikey about merging and pushing. Pushing triggers a full update, because `update.yml` changes.
 - [ ] After the push, and with Mikey's OK: he makes the token, pastes it, and taps once live.
 
 ## Rulings
