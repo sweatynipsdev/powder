@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T16:36:36.614Z",
+  "generatedAt": "2026-12-26T06:07:11.741Z",
   "minEvents": 6,
   "resorts": {
     "breckenridge": {
@@ -73,61 +73,61 @@
     "bachelor": {
       "gfs": {
         "factor": 0.6,
-        "events": 28
+        "events": 30
       },
       "ecmwf": {
         "factor": 0.6,
-        "events": 28
+        "events": 30
       },
       "icon": {
         "factor": 0.6,
-        "events": 28
+        "events": 30
       },
       "gem": {
         "factor": 0.6,
-        "events": 28
+        "events": 30
       },
       "aifs": {
         "factor": 0.6,
-        "events": 28
+        "events": 30
       },
       "hrrr": {
         "factor": 0.6,
-        "events": 27
+        "events": 29
       },
       "nbm": {
         "factor": 0.6,
-        "events": 28
+        "events": 30
       },
       "nws": {
         "factor": 0.6,
-        "events": 28
+        "events": 30
       }
     },
     "hoodmeadows": {
       "gfs": {
         "factor": 0.6,
-        "events": 52
+        "events": 54
       },
       "ecmwf": {
         "factor": 0.6,
-        "events": 52
+        "events": 54
       },
       "icon": {
         "factor": 0.6,
-        "events": 52
+        "events": 54
       },
       "gem": {
         "factor": 0.6,
-        "events": 52
+        "events": 54
       },
       "aifs": {
-        "factor": 0.72,
-        "events": 52
+        "factor": 0.68,
+        "events": 54
       },
       "hrrr": {
         "factor": 0.6,
-        "events": 45
+        "events": 47
       },
       "nam": {
         "factor": 0.6,
@@ -135,71 +135,71 @@
       },
       "nbm": {
         "factor": 0.6,
-        "events": 52
+        "events": 54
       },
       "nws": {
-        "factor": 0.7,
-        "events": 52
+        "factor": 0.66,
+        "events": 54
       }
     },
     "crystal": {
       "gfs": {
         "factor": 0.91,
-        "events": 48
+        "events": 50
       },
       "ecmwf": {
-        "factor": 0.92,
-        "events": 48
+        "factor": 0.9,
+        "events": 50
       },
       "icon": {
-        "factor": 0.94,
-        "events": 48
+        "factor": 0.93,
+        "events": 50
       },
       "gem": {
-        "factor": 0.99,
-        "events": 48
+        "factor": 0.98,
+        "events": 50
       },
       "aifs": {
         "factor": 1.04,
-        "events": 48
+        "events": 50
       },
       "hrrr": {
-        "factor": 0.93,
-        "events": 41
+        "factor": 0.92,
+        "events": 43
       },
       "nbm": {
-        "factor": 1,
-        "events": 48
+        "factor": 0.99,
+        "events": 50
       },
       "nws": {
         "factor": 1.03,
-        "events": 48
+        "events": 50
       }
     },
     "baker": {
       "gfs": {
         "factor": 0.6,
-        "events": 40
+        "events": 42
       },
       "ecmwf": {
         "factor": 0.6,
-        "events": 40
+        "events": 42
       },
       "icon": {
         "factor": 0.6,
-        "events": 40
+        "events": 42
       },
       "gem": {
         "factor": 0.6,
-        "events": 40
+        "events": 42
       },
       "aifs": {
         "factor": 0.6,
-        "events": 40
+        "events": 42
       },
       "hrrr": {
         "factor": 0.6,
-        "events": 35
+        "events": 37
       },
       "nam": {
         "factor": 0.6,
@@ -207,71 +207,71 @@
       },
       "nbm": {
         "factor": 0.6,
-        "events": 40
+        "events": 42
       },
       "nws": {
-        "factor": 0.72,
-        "events": 40
+        "factor": 0.63,
+        "events": 42
       }
     },
     "stevens": {
       "gfs": {
         "factor": 0.6,
-        "events": 35
+        "events": 37
       },
       "ecmwf": {
         "factor": 0.6,
-        "events": 35
+        "events": 37
       },
       "icon": {
         "factor": 0.6,
-        "events": 35
+        "events": 37
       },
       "gem": {
         "factor": 0.6,
-        "events": 35
+        "events": 37
       },
       "aifs": {
-        "factor": 0.65,
-        "events": 35
+        "factor": 0.64,
+        "events": 37
       },
       "hrrr": {
         "factor": 0.6,
-        "events": 29
+        "events": 31
       },
       "nbm": {
         "factor": 0.6,
-        "events": 35
+        "events": 37
       },
       "nws": {
-        "factor": 0.81,
-        "events": 35
+        "factor": 0.77,
+        "events": 37
       }
     },
     "kirkwood": {
       "gfs": {
         "factor": 0.6,
-        "events": 29
+        "events": 31
       },
       "ecmwf": {
         "factor": 0.6,
-        "events": 29
+        "events": 31
       },
       "icon": {
         "factor": 0.6,
-        "events": 29
+        "events": 31
       },
       "gem": {
         "factor": 0.6,
-        "events": 29
+        "events": 31
       },
       "aifs": {
         "factor": 0.69,
-        "events": 29
+        "events": 31
       },
       "hrrr": {
         "factor": 0.6,
-        "events": 28
+        "events": 30
       },
       "nam": {
         "factor": 0.6,
@@ -279,287 +279,287 @@
       },
       "nbm": {
         "factor": 0.6,
-        "events": 29
+        "events": 31
       },
       "nws": {
-        "factor": 0.67,
-        "events": 29
+        "factor": 0.66,
+        "events": 31
       }
     },
     "palisades": {
       "gfs": {
         "factor": 0.73,
-        "events": 31
+        "events": 33
       },
       "ecmwf": {
-        "factor": 1.01,
-        "events": 31
+        "factor": 0.99,
+        "events": 33
       },
       "icon": {
-        "factor": 0.99,
-        "events": 31
+        "factor": 0.98,
+        "events": 33
       },
       "gem": {
-        "factor": 0.9,
-        "events": 31
+        "factor": 0.91,
+        "events": 33
       },
       "aifs": {
-        "factor": 1.01,
-        "events": 31
+        "factor": 1,
+        "events": 33
       },
       "hrrr": {
         "factor": 0.74,
-        "events": 31
+        "events": 33
       },
       "nbm": {
         "factor": 0.83,
-        "events": 31
+        "events": 33
       },
       "nws": {
-        "factor": 1.06,
-        "events": 31
+        "factor": 1.04,
+        "events": 33
       }
     },
     "alpine": {
       "gfs": {
         "factor": 0.76,
-        "events": 30
+        "events": 32
       },
       "ecmwf": {
-        "factor": 1.01,
-        "events": 30
+        "factor": 0.99,
+        "events": 32
       },
       "icon": {
-        "factor": 0.95,
-        "events": 30
+        "factor": 0.94,
+        "events": 32
       },
       "gem": {
-        "factor": 0.88,
-        "events": 30
+        "factor": 0.89,
+        "events": 32
       },
       "aifs": {
-        "factor": 1.03,
-        "events": 30
+        "factor": 1.02,
+        "events": 32
       },
       "hrrr": {
-        "factor": 0.77,
-        "events": 30
+        "factor": 0.78,
+        "events": 32
       },
       "nbm": {
         "factor": 0.92,
-        "events": 30
+        "events": 32
       },
       "nws": {
-        "factor": 1,
-        "events": 30
+        "factor": 0.99,
+        "events": 32
       }
     },
     "sugarbowl": {
       "gfs": {
         "factor": 0.6,
-        "events": 21
+        "events": 23
       },
       "ecmwf": {
-        "factor": 0.73,
-        "events": 21
+        "factor": 0.75,
+        "events": 23
       },
       "icon": {
-        "factor": 0.71,
-        "events": 21
+        "factor": 0.75,
+        "events": 23
       },
       "gem": {
-        "factor": 0.76,
-        "events": 21
+        "factor": 0.82,
+        "events": 23
       },
       "aifs": {
-        "factor": 0.89,
-        "events": 21
+        "factor": 0.93,
+        "events": 23
       },
       "hrrr": {
         "factor": 0.6,
-        "events": 21
+        "events": 23
       },
       "nbm": {
-        "factor": 0.67,
-        "events": 21
+        "factor": 0.72,
+        "events": 23
       },
       "nws": {
-        "factor": 0.83,
-        "events": 21
+        "factor": 0.87,
+        "events": 23
       }
     },
     "heavenly": {
       "gfs": {
-        "factor": 0.72,
-        "events": 19
+        "factor": 0.7,
+        "events": 21
       },
       "ecmwf": {
-        "factor": 0.69,
-        "events": 19
+        "factor": 0.63,
+        "events": 21
       },
       "icon": {
-        "factor": 0.85,
-        "events": 19
+        "factor": 0.83,
+        "events": 21
       },
       "gem": {
         "factor": 1.59,
-        "events": 19
+        "events": 21
       },
       "aifs": {
-        "factor": 0.74,
-        "events": 19
+        "factor": 0.71,
+        "events": 21
       },
       "hrrr": {
-        "factor": 0.72,
-        "events": 18
+        "factor": 0.7,
+        "events": 20
       },
       "nbm": {
-        "factor": 0.9,
-        "events": 19
+        "factor": 0.86,
+        "events": 21
       },
       "nws": {
-        "factor": 1.03,
-        "events": 19
+        "factor": 0.98,
+        "events": 21
       }
     },
     "sierraattahoe": {
       "gfs": {
         "factor": 0.6,
-        "events": 23
+        "events": 25
       },
       "ecmwf": {
-        "factor": 0.79,
-        "events": 23
+        "factor": 0.73,
+        "events": 25
       },
       "icon": {
-        "factor": 0.79,
-        "events": 23
+        "factor": 0.75,
+        "events": 25
       },
       "gem": {
-        "factor": 0.95,
-        "events": 23
+        "factor": 0.9,
+        "events": 25
       },
       "aifs": {
-        "factor": 0.89,
-        "events": 23
+        "factor": 0.85,
+        "events": 25
       },
       "hrrr": {
         "factor": 0.6,
-        "events": 22
+        "events": 24
       },
       "nbm": {
-        "factor": 0.71,
-        "events": 23
+        "factor": 0.69,
+        "events": 25
       },
       "nws": {
-        "factor": 0.89,
-        "events": 23
+        "factor": 0.85,
+        "events": 25
       }
     },
     "mtrose": {
       "gfs": {
-        "factor": 0.68,
-        "events": 24
+        "factor": 0.69,
+        "events": 26
       },
       "ecmwf": {
         "factor": 1,
-        "events": 24
+        "events": 26
       },
       "icon": {
-        "factor": 1.03,
-        "events": 24
+        "factor": 1.06,
+        "events": 26
       },
       "gem": {
-        "factor": 1.37,
-        "events": 24
+        "factor": 1.43,
+        "events": 26
       },
       "aifs": {
         "factor": 1.03,
-        "events": 24
+        "events": 26
       },
       "hrrr": {
-        "factor": 0.68,
-        "events": 23
+        "factor": 0.69,
+        "events": 25
       },
       "nbm": {
-        "factor": 0.87,
-        "events": 24
+        "factor": 0.89,
+        "events": 26
       },
       "nws": {
-        "factor": 1.18,
-        "events": 24
+        "factor": 1.19,
+        "events": 26
       }
     },
     "diamondpeak": {
       "gfs": {
         "factor": 0.64,
-        "events": 19
+        "events": 21
       },
       "ecmwf": {
         "factor": 0.83,
-        "events": 19
+        "events": 21
       },
       "icon": {
-        "factor": 0.88,
-        "events": 19
+        "factor": 0.89,
+        "events": 21
       },
       "gem": {
-        "factor": 0.8,
-        "events": 19
+        "factor": 0.82,
+        "events": 21
       },
       "aifs": {
         "factor": 0.8,
-        "events": 19
+        "events": 21
       },
       "hrrr": {
         "factor": 0.63,
-        "events": 18
+        "events": 20
       },
       "nbm": {
         "factor": 0.81,
-        "events": 19
+        "events": 21
       },
       "nws": {
         "factor": 0.93,
-        "events": 19
+        "events": 21
       }
     },
     "dodgeridge": {
       "gfs": {
-        "factor": 0.72,
-        "events": 26
+        "factor": 0.71,
+        "events": 28
       },
       "ecmwf": {
-        "factor": 0.78,
-        "events": 26
+        "factor": 0.77,
+        "events": 28
       },
       "icon": {
         "factor": 0.81,
-        "events": 26
+        "events": 28
       },
       "gem": {
-        "factor": 0.79,
-        "events": 26
+        "factor": 0.77,
+        "events": 28
       },
       "aifs": {
-        "factor": 0.8,
-        "events": 26
+        "factor": 0.78,
+        "events": 28
       },
       "hrrr": {
         "factor": 0.72,
-        "events": 25
+        "events": 27
       },
       "nam": {
         "factor": 1.19,
         "events": 6
       },
       "nbm": {
-        "factor": 0.78,
-        "events": 26
+        "factor": 0.77,
+        "events": 28
       },
       "nws": {
-        "factor": 0.9,
-        "events": 26
+        "factor": 0.89,
+        "events": 28
       }
     },
     "alta": {
@@ -780,104 +780,104 @@
     },
     "northstar": {
       "gfs": {
-        "factor": 0.62,
-        "events": 18
+        "factor": 0.65,
+        "events": 20
       },
       "ecmwf": {
         "factor": 0.84,
-        "events": 18
+        "events": 20
       },
       "icon": {
-        "factor": 0.77,
-        "events": 18
+        "factor": 0.81,
+        "events": 20
       },
       "gem": {
-        "factor": 1.45,
-        "events": 18
+        "factor": 1.57,
+        "events": 20
       },
       "aifs": {
-        "factor": 1.04,
-        "events": 18
+        "factor": 1.05,
+        "events": 20
       },
       "hrrr": {
-        "factor": 0.64,
-        "events": 18
+        "factor": 0.67,
+        "events": 20
       },
       "nbm": {
-        "factor": 0.78,
-        "events": 18
+        "factor": 0.81,
+        "events": 20
       },
       "nws": {
         "factor": 0.95,
-        "events": 18
+        "events": 20
       }
     },
     "boreal": {
       "gfs": {
-        "factor": 0.6,
-        "events": 20
+        "factor": 0.63,
+        "events": 22
       },
       "ecmwf": {
-        "factor": 0.73,
-        "events": 20
+        "factor": 0.76,
+        "events": 22
       },
       "icon": {
-        "factor": 0.76,
-        "events": 20
+        "factor": 0.79,
+        "events": 22
       },
       "gem": {
-        "factor": 0.81,
-        "events": 20
+        "factor": 0.88,
+        "events": 22
       },
       "aifs": {
-        "factor": 0.94,
-        "events": 20
+        "factor": 0.98,
+        "events": 22
       },
       "hrrr": {
-        "factor": 0.6,
-        "events": 20
+        "factor": 0.64,
+        "events": 22
       },
       "nbm": {
-        "factor": 0.67,
-        "events": 20
+        "factor": 0.72,
+        "events": 22
       },
       "nws": {
-        "factor": 0.86,
-        "events": 20
+        "factor": 0.9,
+        "events": 22
       }
     },
     "homewood": {
       "gfs": {
-        "factor": 0.72,
-        "events": 21
+        "factor": 0.73,
+        "events": 23
       },
       "ecmwf": {
-        "factor": 0.98,
-        "events": 21
+        "factor": 0.95,
+        "events": 23
       },
       "icon": {
         "factor": 0.98,
-        "events": 21
+        "events": 23
       },
       "gem": {
-        "factor": 1.18,
-        "events": 21
+        "factor": 1.2,
+        "events": 23
       },
       "aifs": {
-        "factor": 0.96,
-        "events": 21
+        "factor": 0.94,
+        "events": 23
       },
       "hrrr": {
-        "factor": 0.72,
-        "events": 21
+        "factor": 0.73,
+        "events": 23
       },
       "nbm": {
         "factor": 0.88,
-        "events": 21
+        "events": 23
       },
       "nws": {
         "factor": 0.96,
-        "events": 21
+        "events": 23
       }
     },
     "mammoth": {
