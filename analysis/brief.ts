@@ -3,7 +3,7 @@
 
 import { confidenceOf } from '../pipeline/process/blend';
 import { fmtDay, fmtFt, fmtSnow, fmtSnowAmount } from '../shared/format';
-import { beforeOpening } from '../shared/status';
+import { beforeOpening, liftsStopped } from '../shared/status';
 import type { CpcCat, DaySummary, ModelId, Period, ReportData, ResortData, RoadSegment, SnowAmount, SourceKey } from '../shared/types';
 
 const MODEL_LABEL: Record<ModelId, string> = {
@@ -109,10 +109,10 @@ export function resortStatus(r: ResortData, now: Date): string {
       return `likely open: its scheduled opening day (${fmtDay(r.openingDate)}) has passed, but no current lift report confirms it`;
     if (!rep && r.report) return 'unknown: the lift report could not be read this run, so it is not confirmed open';
   }
-  return statusText(rep, now) + (upcoming && !rep?.liftsOpen ? `; scheduled to open ${upcoming}` : '');
+  return statusText(rep, now, !!upcoming) + (upcoming && !rep?.liftsOpen ? `; scheduled to open ${upcoming}` : '');
 }
 
-function statusText(rep: ReportData | null | undefined, now: Date): string {
+function statusText(rep: ReportData | null | undefined, now: Date, beforeOpeningDay: boolean): string {
   if (!rep) return 'unknown: this resort publishes no lift report we can read, so it is not confirmed open';
   if (!rep.fresh) {
     if (!rep.updatedAt) return 'unknown (no current report)';
@@ -122,7 +122,13 @@ function statusText(rep: ReportData | null | undefined, now: Date): string {
       : `unknown: the resort report hasn't updated in ${age} days`;
   }
   if (rep.liftsTotal === null) return rep.operatingStatus ?? 'unknown';
-  return rep.liftsOpen ? `open: ${rep.liftsOpen} of ${rep.liftsTotal} lifts running` : `not open yet: 0 of ${rep.liftsTotal} lifts running`;
+  if (rep.liftsOpen) return `open: ${rep.liftsOpen} of ${rep.liftsTotal} lifts running`;
+  const none = `0 of ${rep.liftsTotal} lifts running`;
+  const stopped = beforeOpeningDay ? 'not-open' : liftsStopped(rep);
+  if (stopped === 'in-season')
+    return `open for the season: ${none} at the last check, which is normal outside operating hours and can also be a weather hold. The resort has already opened, so never call it not open yet`;
+  if (stopped === 'closed') return `closed at the last check: ${none}. The report doesn't say why (a storm closure or a late opening are both possible), so don't guess`;
+  return `not open yet: ${none}`;
 }
 
 function snowOnGround(r: ResortData): string {

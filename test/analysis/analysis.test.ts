@@ -136,6 +136,16 @@ describe('brief', () => {
     const open = structuredClone(mammoth);
     open.report!.data!.liftsOpen = 12;
     expect(resortStatus(open, recordedAt)).toBe('open: 12 of 25 lifts running');
+    // In season with the lifts stopped: open for the season, not "not open yet".
+    const night = new Date('2026-12-27T04:31:00Z');
+    const stopped = structuredClone(mammoth);
+    Object.assign(stopped.report!.data!, { updatedAt: '2026-12-26T22:47:00Z', fresh: true, operatingStatus: 'Open', baseDepthIn: 50, liftsOpen: 0 });
+    expect(resortStatus(stopped, night)).toMatch(/^open for the season: 0 of 25 lifts running/);
+    stopped.report!.data!.operatingStatus = 'Closed';
+    expect(resortStatus(stopped, night)).toMatch(/^closed at the last check: 0 of 25 lifts running/);
+    // The same report before opening day is still a resort that hasn't opened.
+    stopped.report!.data!.operatingStatus = 'Open';
+    expect(resortStatus(stopped, recordedAt)).toMatch(/^not open yet: 0 of 25 lifts running; scheduled to open \w+ Nov 13$/);
   });
 
   it('tells the writer which part of the forecast discussion applies', () => {

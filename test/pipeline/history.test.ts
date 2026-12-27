@@ -202,6 +202,22 @@ describe('resort open status', () => {
     expect(resortOpenStatus(report({}), now, { openingDate: '2026-10-01', tz })).toEqual({ state: 'not-open', text: 'Not open yet' });
   });
 
+  it('does not call a resort unopened because its lifts have stopped for the night or a storm', () => {
+    const night = new Date('2026-12-27T04:31:00Z'); // 8:31pm PST, lifts stopped at 4pm
+    const inSeason = { updatedAt: '2026-12-26T22:47:00Z', baseDepthIn: 50 };
+    const opts = { openingDate: '2026-11-13', tz };
+    expect(resortOpenStatus(report({ ...inSeason, operatingStatus: 'Open' }), night, opts)).toEqual({ state: 'open', text: 'Open for the season · 0/25 lifts' });
+    // No announced opening date (Bear Mountain, Alpine Meadows): the report alone settles it.
+    expect(resortOpenStatus(report({ ...inSeason, operatingStatus: 'Open' }), night, { tz }).state).toBe('open');
+    expect(resortOpenStatus(report({ ...inSeason, operatingStatus: 'Closed' }), night, opts)).toEqual({ state: 'closed', text: 'Closed · 0/25 lifts' });
+  });
+
+  it('does not trust a feed that says Open before the season', () => {
+    // Palisades and Crystal both reported Open on Oct 23, with no lifts turning and no snow.
+    expect(resortOpenStatus(report({ operatingStatus: 'Open' }), now, { tz })).toEqual({ state: 'not-open', text: 'Not open yet' });
+    expect(resortOpenStatus(report({ operatingStatus: 'Open', baseDepthIn: 12 }), now, { openingDate: '2026-11-25', tz }).text).toBe('Opening Nov 25');
+  });
+
   it('points to the resort when there is no snow-report feed, and says so when a feed failed', () => {
     expect(resortOpenStatus(null, now, { tz })).toEqual({ state: 'unknown', text: 'Lift status on resort site' });
     expect(resortOpenStatus(null, now, { tz, hasFeed: true })).toEqual({ state: 'unknown', text: 'Lift report unavailable' });

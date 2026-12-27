@@ -29,6 +29,17 @@ export interface StatusOptions {
   hasFeed?: boolean;
 }
 
+/**
+ * What zero lifts running means on a current report. Lifts stop every night and in storms, so
+ * the count alone can't say a resort hasn't opened. The feed's own Open/Closed isn't enough
+ * either: some say Open before the season, so it only counts with snow on the ground.
+ */
+export function liftsStopped(report: ReportData): 'in-season' | 'closed' | 'not-open' {
+  if (!report.baseDepthIn) return 'not-open';
+  if (/^open/i.test(report.operatingStatus ?? '')) return 'in-season';
+  return /^closed/i.test(report.operatingStatus ?? '') ? 'closed' : 'not-open';
+}
+
 export function resortOpenStatus(report: ReportData | null | undefined, now: Date, opts: StatusOptions): ResortStatus {
   const open = report?.fresh && report.liftsOpen;
   // Before the scheduled opening day, say so (unless lifts are already turning).
@@ -47,9 +58,11 @@ export function resortOpenStatus(report: ReportData | null | undefined, now: Dat
       : { state: 'unknown', text: `Report ${days} days old` };
   }
   if (!report.liftsTotal) return { state: 'unknown', text: report.operatingStatus ?? 'Status unknown' };
-  return report.liftsOpen
-    ? { state: 'open', text: `Open · ${report.liftsOpen}/${report.liftsTotal} lifts` }
-    : { state: 'not-open', text: 'Not open yet' };
+  if (report.liftsOpen) return { state: 'open', text: `Open · ${report.liftsOpen}/${report.liftsTotal} lifts` };
+  const stopped = liftsStopped(report);
+  if (stopped === 'in-season') return { state: 'open', text: `Open for the season · 0/${report.liftsTotal} lifts` };
+  if (stopped === 'closed') return { state: 'closed', text: `Closed · 0/${report.liftsTotal} lifts` };
+  return { state: 'not-open', text: 'Not open yet' };
 }
 
 /**
