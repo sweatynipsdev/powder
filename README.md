@@ -65,15 +65,15 @@ The layout follows OpenSnow's app, always in a dark theme:
   - **Favorites:** each starred resort with its status, last 24 hours, the next 1–5 and 6–10 days, a 10-day bar strip and the AI headline. A "best bet this week" card sits on top.
   - **Resorts:** every resort grouped by region, with search and a star to add or remove it.
   - **Forecasts:** your favorites' write-ups and local experts, with the other resorts collapsed below.
-  - **Roads:** chain controls and highway cams for the drive to each favorite.
+  - **Roads:** chain controls, closures and highway cams for the drive to each favorite. In California the phone reads the current controls and closures straight from Caltrans while the screen is open, so they don't wait for an update. Written notices still come with the update, because Caltrans doesn't let web pages read them.
 - **Favorites are per phone,** kept in `localStorage` (`powder.favorites`) with no account.
   - A phone that hasn't picked any starts with the resorts marked `"defaultFavorite": true` and sees a "pick yours" banner.
   - The best bet is the highest-ranked of your favorites in the AI ranking, which covers every resort.
   - All favorites are fetched in the background, so they all work offline, not just the ones you've opened.
 - **Resort page tabs:**
   - **Weather:** right now, hourly table (72h), daily day/night table, and the temperature / snow level / wind charts.
-  - **Snow Summary:** the snow timeline (previous 5 days observed, the last 24 hours, then the next 16 days grouped 1–5 / 6–10 / 11–16; tap a day for details), cams, the AI and local-expert forecasts, the model comparison chart, and the CPC outlook.
-  - **Snow Report:** recent snow, the live snow station, avalanche danger, roads, and the local-knowledge notes.
+  - **Summary:** the snow timeline (previous 5 days observed, the last 24 hours, then the next 16 days grouped 1–5 / 6–10 / 11–16; tap a day for details), cams, the AI and local-expert forecasts, the model comparison chart, and the CPC outlook.
+  - **Report:** recent snow, the live snow station, avalanche danger, roads, and the local-knowledge notes.
   - **Forecast:** the full written forecast, styled like an OpenSnow Daily Snow post.
 
 - **Offline:** the service worker precaches the app shell. Forecast JSON is network-first with a 4-second timeout, then falls back to the last cached copy. Offline, a banner shows how old that copy is; if data is over 14h old even when online, a banner says updates may have stopped.
@@ -126,7 +126,7 @@ OpenSnow's best feature is local knowledge: forecasters who know each mountain, 
 
 - **NWS forecaster numbers.** The NWS offices hand-edit a 2.5 km forecast grid. Its snowfall at the base and summit points shows up as the "NWS forecasters" line next to the models (about 7 days out), and the writer treats it as the local professionals' call. The grid cell's own elevation is recorded in `nwsGridFt`.
 - **Sharper models.** ECMWF uses the 9 km IFS run, plus ECMWF's AI model (AIFS). NAM 3km joins HRRR and NBM for the first 48 hours.
-- **Local knowledge notes.** `local.notes` in `resorts.json` holds facts about each mountain: which storm tracks favor it, which lifts go on wind hold, how warm storms behave. The writer uses them where they explain the forecast, and the Snow Report tab lists them (their sources stay in `resorts.json`).
+- **Local knowledge notes.** `local.notes` in `resorts.json` holds facts about each mountain: which storm tracks favor it, which lifts go on wind hold, how warm storms behave. The writer uses them where they explain the forecast, and the Report tab lists them (their sources stay in `resorts.json`).
 - **Local experts.** A resort's `expert` block reads a local forecaster's page. The writer compares its forecast with theirs and credits them. The app links to their site and never republishes their text. Only Mammoth has one so far: The Mammoth Snowman.
 - **The local model.** Every scheduled run appends what each model forecast for the next 7 days, and what the resort or station then observed, to `history/` (committed by the workflow). `npm run calibrate` runs before each pipeline. It pairs each morning's observed 24h snow with the forecasts made one and two mornings earlier, and learns a per-mountain, per-model multiplier: for example, ×1.3 for a model that runs 30% low at Mammoth. A model needs 6 snow events (2"+ forecast or observed) before it gets a correction, and corrections are clamped to ×0.6–×1.6. Until then the blend is unadjusted. Expect the first corrections a few storms into the season.
 
@@ -179,7 +179,9 @@ Optional blocks turn on more panels. Each panel hides when its block is missing:
 - `roads`: `[{ "label", "route": "SR-89", "district": 3, "bbox": [south, west, north, east], "textRoute": "SR 89", "textMatch": ["Truckee", …] }]`.
   - Chain-control stations inside `bbox` on that route set the segment's status.
   - `textMatch` picks the relevant lines from Caltrans' highway-conditions text.
-- `local`: `{ "notes": ["…"], "sources": [{ "label", "url" }], "openingDate": "2026-11-13" }`. The notes feed the writer and the Snow Report tab. Until `openingDate`, the status reads "Opening Nov 13".
+  - `textBeyond` (optional) names places past this stretch. A line whose start and end are both in it is about another stretch, so it's left out.
+  - `ignoreStations` (optional) names chain-control stations inside the box to skip, such as a winter gate on the pass road past the resort.
+- `local`: `{ "notes": ["…"], "sources": [{ "label", "url" }], "openingDate": "2026-11-13" }`. The notes feed the writer and the Report tab. Until `openingDate`, the status reads "Opening Nov 13".
 - `expert`: `{ "adapter": "wordpress-page", "source": "The Mammoth Snowman", "author": "Steve Taylor", "api": "https://…/wp-json/wp/v2/pages/<id>?_fields=modified_gmt,link,title,content", "url": "<page link>", "cutAt": "<heading where the forecast ends>" }`. Works for any forecaster whose site runs WordPress. The post time comes from their dateline ("Wednesday, October 21st, 2026 @ 2 PM"), falling back to the page's edit time.
 - `roadCams`, `links.cams`: `[{ "label", "url" }]`, where `url` is the still image. A cam with live video adds either `"video"`, an HLS playlist (`.m3u8`, e.g. a Caltrans stream from its CCTV feed's `streamingVideoURL`), or `"player"`, the camera host's embed page (e.g. Ozolio `pub.api?cmd=embed&oid=…`, Brownrice `/embed/<id>`, or a YouTube live stream's `youtube-nocookie.com/embed/<id>`, as Mammoth uses). Check the stream answers before adding it. YouTube gives a restarted stream a new id, so a YouTube cam that shows "video unavailable" needs its id updated from the resort's cam page. Tapping a cam opens it full screen: the video plays natively on iPhone, a player loads in a frame, and a still reloads every minute.
 - `links.webcams`, `links.radar`, `links.website`: page links.

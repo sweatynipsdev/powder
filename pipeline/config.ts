@@ -30,6 +30,10 @@ const caltransSegment = z.object({
   textRoute: z.string(),
   /** A highway-conditions statement is kept if it mentions any of these. */
   textMatch: z.array(z.string()).default([]),
+  /** Places past this segment. A statement whose both ends are here is about another stretch, so it's left out. */
+  textBeyond: z.array(z.string()).default([]),
+  /** Chain-control stations inside the box to skip, by name: gates on a pass road past the resort. */
+  ignoreStations: z.array(z.string()).default([]),
 });
 
 /** A Washington mountain pass, read from WSDOT's pass reports. */

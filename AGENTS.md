@@ -15,6 +15,7 @@ Mikey's personal OpenSnow replacement: an installable, always-dark PWA covering 
 - `src/`: Svelte 5 + Vite app with a hash router.
   - Routes: Favorites, Resorts, Forecasts, Roads, Settings, and resort pages with Weather / Snow Summary / Snow Report / Forecast tabs.
   - Favorites live in `src/lib/favorites*.ts`.
+  - Live California roads: `src/lib/liveRoads.svelte.ts` reads Caltrans from the phone, using the same parsing and matching as the update job (`shared/roads.ts`). It needs each segment's `live` field, which the update job writes.
   - The Refresh now button lives in `src/lib/refresh*.ts`. `refresh.ts` holds the GitHub calls (tested); `refresh.svelte.ts` holds the state and polling.
 - `docs/superpowers/`: specs, plans (with a **Rulings** section) and research evidence, one set per feature.
 - `history/`: the local model's forecast/observation log. Only the workflow writes it.

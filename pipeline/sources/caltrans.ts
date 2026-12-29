@@ -1,139 +1,18 @@
 // Caltrans road conditions for the drive: chain controls (CWWP2 cc feed), full mainline
-// closures (CWWP2 lcs feed) and the highway-conditions text from roads.dot.ca.gov.
+// closures (CWWP2 lcs feed) and the highway-conditions text from roads.dot.ca.gov. The feeds
+// are read by shared/roads.ts, which the app also uses to refresh them on the phone. The text
+// page can't be read from a web page, so notices only change with a full update.
 
-import type { RoadSegment, RoadStatus } from '../../shared/types';
+import { ccUrl, type CcFeed, type ChainStation, type Closure, conditions, type LcsFeed, lcsUrl, parseCc, parseLcs } from '../../shared/roads';
+import type { RoadSegment } from '../../shared/types';
 import type { CaltransSegmentConfig } from '../config';
 import { now } from '../clock';
 import { fetchJson, fetchText } from '../http';
-import { SEVERITY } from './roadStatus';
 import { decodeEntities } from './text';
 
-const CWWP2 = 'https://cwwp2.dot.ca.gov/data';
-const dd = (d: number) => String(d).padStart(2, '0');
+export { ccUrl, lcsUrl, normalizeChainStatus, parseCc, parseLcs } from '../../shared/roads';
 
-export const ccUrl = (district: number) => `${CWWP2}/d${district}/cc/ccStatusD${dd(district)}.json`;
-export const lcsUrl = (district: number) => `${CWWP2}/d${district}/lcs/lcsStatusD${dd(district)}.json`;
 export const roadsTextUrl = (numbers: string[]) => `https://roads.dot.ca.gov/roadscell.php?roadnumber=${numbers.join(',')}`;
-
-/** Show closures that start within this many hours. */
-const UPCOMING_CLOSURE_HOURS = 12;
-
-export function normalizeChainStatus(status: string, description = ''): RoadStatus {
-  const s = `${status} ${description}`.toUpperCase();
-  if (s.includes('CLOSED')) return 'closed';
-  const m = status.toUpperCase().match(/R-?([0-3])/);
-  if (!m) return 'unknown';
-  return m[1] === '0' ? 'clear' : (`R-${m[1]}` as RoadStatus);
-}
-
-function inBox(lat: number, lon: number, [s, w, n, e]: CaltransSegmentConfig['bbox']): boolean {
-  return lat >= s && lat <= n && lon >= w && lon <= e;
-}
-
-// --- chain controls ----------------------------------------------------------
-
-interface CcFeed {
-  data: {
-    cc: {
-      inService: string;
-      location: { locationName: string; latitude: string; longitude: string; route: string; direction: string };
-      statusData: {
-        status: string;
-        statusDescription: string;
-        statusTimestamp?: { statusDate?: string; statusTime?: string };
-      };
-    };
-  }[];
-}
-
-export interface ChainStation {
-  name: string;
-  route: string;
-  lat: number;
-  lon: number;
-  status: RoadStatus;
-  rawStatus: string;
-  description: string;
-  since: string | null;
-}
-
-export function parseCc(json: CcFeed): ChainStation[] {
-  if (!Array.isArray(json?.data)) throw new Error('unexpected chain-control feed');
-  return json.data
-    .map(({ cc }) => cc)
-    .filter((cc) => cc.inService !== 'false')
-    .map((cc) => {
-      const ts = cc.statusData.statusTimestamp;
-      return {
-        name: `${cc.location.locationName.replace(/[\s_]+$/g, '').replace(/(\s_)+/g, '').trim()} (${cc.location.direction})`,
-        route: cc.location.route,
-        lat: Number(cc.location.latitude),
-        lon: Number(cc.location.longitude),
-        status: normalizeChainStatus(cc.statusData.status, cc.statusData.statusDescription),
-        rawStatus: cc.statusData.status,
-        description: cc.statusData.statusDescription,
-        since: ts?.statusDate ? `${ts.statusDate}T${(ts.statusTime ?? '00:00').slice(0, 5)}` : null,
-      };
-    });
-}
-
-// --- closures ------------------------------------------------------------------
-
-interface LcsFeed {
-  data: {
-    lcs: {
-      location: {
-        travelFlowDirection: string;
-        begin: { beginLocationName: string; beginLatitude: string; beginLongitude: string; beginRoute: string };
-        end: { endLocationName: string };
-      };
-      closure: {
-        facility: string;
-        typeOfClosure: string;
-        typeOfWork: string;
-        closureTimestamp: { closureStartEpoch: string; closureEndEpoch: string; isClosureEndIndefinite: string };
-        code1097: { isCode1097: string };
-      };
-    };
-  }[];
-}
-
-export interface Closure {
-  route: string;
-  lat: number;
-  lon: number;
-  description: string;
-  start: string | null;
-  end: string | null;
-}
-
-const epochIso = (s: string) => (s && Number(s) > 0 ? new Date(Number(s) * 1000).toISOString() : null);
-
-export function parseLcs(json: LcsFeed, at: Date): Closure[] {
-  if (!Array.isArray(json?.data)) throw new Error('unexpected lane-closure feed');
-  const t = at.getTime() / 1000;
-  return json.data
-    .map(({ lcs }) => lcs)
-    .filter((c) => c.closure.facility === 'Mainline' && c.closure.typeOfClosure === 'Full')
-    .filter((c) => {
-      const start = Number(c.closure.closureTimestamp.closureStartEpoch);
-      const end = Number(c.closure.closureTimestamp.closureEndEpoch);
-      const indefinite = c.closure.closureTimestamp.isClosureEndIndefinite === 'true';
-      const inPlace = c.closure.code1097.isCode1097 === 'true';
-      return (inPlace || start <= t + UPCOMING_CLOSURE_HOURS * 3600) && (indefinite || !end || end >= t);
-    })
-    .map((c) => {
-      const l = c.location;
-      return {
-        route: l.begin.beginRoute,
-        lat: Number(l.begin.beginLatitude),
-        lon: Number(l.begin.beginLongitude),
-        description: `${l.travelFlowDirection}bound ${l.begin.beginLocationName} to ${l.end.endLocationName}: full closure (${c.closure.typeOfWork})`,
-        start: epochIso(c.closure.closureTimestamp.closureStartEpoch),
-        end: c.closure.closureTimestamp.isClosureEndIndefinite === 'true' ? null : epochIso(c.closure.closureTimestamp.closureEndEpoch),
-      };
-    });
-}
 
 // --- highway conditions text -----------------------------------------------------
 
@@ -167,42 +46,48 @@ export function parseRoadsText(html: string): RoadsText {
 
 // --- assembly ----------------------------------------------------------------------
 
+/** "Chains are required from A to B - For the winter" → [A, B]; a notice about one place → the whole notice. */
+function noticeEnds(text: string): string[] {
+  const m = text.match(/\bfrom (.+?) to (.+?)(?: - |$)/i);
+  return m ? [m[1], m[2]] : [text];
+}
+
+/**
+ * Whether a notice belongs to this segment. Caltrans lists notices per highway, so one that names
+ * a segment's end can be about the road past it ("from 8 mi north of the Jct of SR 203"). It's
+ * dropped only when both of its ends are past the segment; when in doubt, it's shown.
+ */
+export function noticeApplies(text: string, seg: Pick<CaltransSegmentConfig, 'textMatch' | 'textBeyond'>): boolean {
+  const has = (s: string, words: string[]) => words.some((w) => s.toLowerCase().includes(w.toLowerCase()));
+  if (seg.textMatch.length && !has(text, seg.textMatch)) return false;
+  return !noticeEnds(text).every((end) => has(end, seg.textBeyond));
+}
+
 export function buildSegment(
   seg: CaltransSegmentConfig,
   stations: ChainStation[],
   closures: Closure[],
   text: RoadsText | null,
 ): RoadSegment {
-  const routes = new Set([seg.route, ...seg.aliases]);
-  const matched = stations.filter((s) => routes.has(s.route) && inBox(s.lat, s.lon, seg.bbox));
-  let status: RoadStatus = matched.length ? 'clear' : 'unknown';
-  let worst: ChainStation | null = null;
-  for (const s of matched) {
-    if (SEVERITY.indexOf(s.status) > SEVERITY.indexOf(status)) {
-      status = s.status;
-      worst = s;
-    }
-  }
-  const segClosures = closures.filter((c) => routes.has(c.route) && inBox(c.lat, c.lon, seg.bbox));
-  if (segClosures.some((c) => !c.start || Date.parse(c.start) <= now().getTime())) status = 'closed';
-
-  const patterns = seg.textMatch.map((m) => m.toLowerCase());
+  const live = {
+    district: seg.district,
+    routes: [seg.route, ...seg.aliases],
+    bbox: seg.bbox,
+    ...(seg.ignoreStations.length && { ignore: seg.ignoreStations }),
+  };
   const notes = (text?.routes.get(seg.textRoute) ?? [])
-    .filter((s) => !NO_RESTRICTIONS.test(s.text))
-    .filter((s) => patterns.length === 0 || patterns.some((p) => s.text.toLowerCase().includes(p)))
+    .filter((s) => !NO_RESTRICTIONS.test(s.text) && noticeApplies(s.text, seg))
     .map((s) => s.text)
     .slice(0, 4);
 
   return {
     label: seg.label,
     route: seg.route,
-    status,
     // "Chains R-2" is already Caltrans's own wording.
     restriction: null,
-    stations: matched.length,
-    worst: worst && { name: worst.name, status: worst.rawStatus, description: worst.description, since: worst.since },
-    closures: segClosures.map(({ description, start, end }) => ({ description, start, end })),
+    ...conditions(live, stations, closures, now()),
     notes,
+    live,
   };
 }
 

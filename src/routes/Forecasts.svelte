@@ -21,7 +21,7 @@
   <h1>Forecasts</h1>
 
   {#if index.ranking}
-    <RankingCard ranking={index.ranking} resorts={index.resorts} favorites={favorites.ids} />
+    <RankingCard ranking={index.ranking} resorts={index.resorts} favorites={favorites.ids} sources={index.sources} />
   {/if}
 
   {#if favorites.ready && favs.length === 0}

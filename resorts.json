@@ -49,7 +49,7 @@
       "roads": [
         { "label": "I-80 Colfax → Truckee (Donner Summit)", "route": "I-80", "aliases": ["I-40"], "district": 3, "bbox": [39.05, -120.96, 39.40, -120.17], "textRoute": "I 80", "textMatch": ["Placer", "Nevada Co", "Truckee", "Donner", "Colfax", "Kingvale", "Nyack", "Applegate"] },
         { "label": "I-80 Truckee → Reno", "route": "I-80", "district": 3, "bbox": [39.33, -120.17, 39.53, -119.90], "textRoute": "I 80", "textMatch": ["Truckee", "Nevada State Line", "Stateline", "Floriston", "Boca"] },
-        { "label": "SR-89 Truckee → Tahoe City", "route": "SR-89", "district": 3, "bbox": [39.15, -120.22, 39.33, -120.13], "textRoute": "SR 89", "textMatch": ["Truckee", "Tahoe City", "Olympic", "Squaw", "Palisades", "Alpine Meadows", "Placer"] }
+        { "label": "SR-89 Truckee → Tahoe City", "route": "SR-89", "district": 3, "bbox": [39.15, -120.22, 39.33, -120.13], "textRoute": "SR 89", "textMatch": ["Truckee", "Tahoe City", "Olympic", "Squaw", "Palisades", "Alpine Meadows", "Placer"], "textBeyond": ["north of Truckee", "Sierraville"] }
       ],
       "roadCams": [
         { "label": "Hwy 89 at Olympic Valley", "url": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy89atolympicvalley/hwy89atolympicvalley.jpg", "video": "https://wzmedia.dot.ca.gov/D3/89_Olympic_Valley_Rd_PLA89_NB.stream/playlist.m3u8" },
@@ -106,7 +106,7 @@
       "roads": [
         { "label": "I-80 Colfax → Truckee (Donner Summit)", "route": "I-80", "aliases": ["I-40"], "district": 3, "bbox": [39.05, -120.96, 39.40, -120.17], "textRoute": "I 80", "textMatch": ["Placer", "Nevada Co", "Truckee", "Donner", "Colfax", "Kingvale", "Nyack", "Applegate"] },
         { "label": "I-80 Truckee → Reno", "route": "I-80", "district": 3, "bbox": [39.33, -120.17, 39.53, -119.90], "textRoute": "I 80", "textMatch": ["Truckee", "Nevada State Line", "Stateline", "Floriston", "Boca"] },
-        { "label": "SR-89 Truckee → Tahoe City", "route": "SR-89", "district": 3, "bbox": [39.15, -120.22, 39.33, -120.13], "textRoute": "SR 89", "textMatch": ["Truckee", "Tahoe City", "Olympic", "Squaw", "Palisades", "Alpine Meadows", "Placer"] }
+        { "label": "SR-89 Truckee → Tahoe City", "route": "SR-89", "district": 3, "bbox": [39.15, -120.22, 39.33, -120.13], "textRoute": "SR 89", "textMatch": ["Truckee", "Tahoe City", "Olympic", "Squaw", "Palisades", "Alpine Meadows", "Placer"], "textBeyond": ["north of Truckee", "Sierraville"] }
       ],
       "roadCams": [
         { "label": "Hwy 89 at Alpine Meadows", "url": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy89atalpinemeadows/hwy89atalpinemeadows.jpg", "video": "https://wzmedia.dot.ca.gov/D3/89_Alpine_Meadows_PLA89_NB.stream/playlist.m3u8" },
@@ -261,7 +261,7 @@
       "avalanche": { "center": "SAC", "zoneId": 2458 },
       "roads": [
         { "label": "I-80 Colfax → Truckee (Donner Summit)", "route": "I-80", "aliases": ["I-40"], "district": 3, "bbox": [39.05, -120.96, 39.4, -120.17], "textRoute": "I 80", "textMatch": ["Placer", "Nevada Co", "Truckee", "Donner", "Colfax", "Kingvale", "Nyack", "Applegate"] },
-        { "label": "SR-89 Truckee → Tahoe City", "route": "SR-89", "district": 3, "bbox": [39.15, -120.22, 39.33, -120.13], "textRoute": "SR 89", "textMatch": ["Truckee", "Tahoe City", "Olympic", "Squaw", "Palisades", "Alpine Meadows", "Placer"] },
+        { "label": "SR-89 Truckee → Tahoe City", "route": "SR-89", "district": 3, "bbox": [39.15, -120.22, 39.33, -120.13], "textRoute": "SR 89", "textMatch": ["Truckee", "Tahoe City", "Olympic", "Squaw", "Palisades", "Alpine Meadows", "Placer"], "textBeyond": ["north of Truckee", "Sierraville"] },
         { "label": "SR-89 Tahoe City → Emerald Bay (West Shore)", "route": "SR-89", "district": 3, "bbox": [38.93, -120.16, 39.18, -120.06], "textRoute": "SR 89", "textMatch": ["El Dorado", "Placer", "Tahoma", "Homewood", "Emerald Bay", "Tahoe City", "Meeks", "Lake Tahoe"] }
       ],
       "roadCams": [
@@ -505,7 +505,7 @@
       "report": { "adapter": "mtnpowder", "resortId": 60, "stations": ["BaseArea", "MidMountainArea", "SummitArea"] },
       "roads": [
         { "label": "US-395 Inyokern → Bishop", "route": "US-395", "district": 9, "bbox": [35.35, -118.45, 37.40, -117.60], "textRoute": "US 395", "textMatch": ["Inyo", "Kern", "Bishop", "Olancha", "Lone Pine", "Independence", "Big Pine", "Pearsonville", "Inyokern"] },
-        { "label": "US-395 Bishop → Mammoth (Sherwin Grade)", "route": "US-395", "district": 9, "bbox": [37.40, -118.95, 37.645, -118.40], "textRoute": "US 395", "textMatch": ["Bishop", "Sherwin", "Toms Place", "Crowley", "Mammoth", "Jct of SR 203"] },
+        { "label": "US-395 Bishop → Mammoth (Sherwin Grade)", "route": "US-395", "district": 9, "bbox": [37.40, -118.95, 37.645, -118.40], "textRoute": "US 395", "textMatch": ["Bishop", "Sherwin", "Toms Place", "Crowley", "Mammoth", "Jct of SR 203"], "textBeyond": ["north of the Jct of SR 203", "Jct of SR 158", "Jct of SR 108", "Lee Vining", "Bridgeport", "Nevada State Line"] },
         { "label": "SR-203 Mammoth Lakes", "route": "SR-203", "district": 9, "bbox": [37.60, -119.10, 37.70, -118.90], "textRoute": "SR 203", "textMatch": ["Mammoth", "Mono", "Minaret", "Main Lodge"] }
       ],
       "roadCams": [
@@ -557,8 +557,8 @@
       },
       "roads": [
         { "label": "US-395 Inyokern → Bishop", "route": "US-395", "district": 9, "bbox": [35.35, -118.45, 37.4, -117.6], "textRoute": "US 395", "textMatch": ["Inyo", "Kern", "Bishop", "Olancha", "Lone Pine", "Independence", "Big Pine", "Pearsonville", "Inyokern"] },
-        { "label": "US-395 Bishop → Mammoth (Sherwin Grade)", "route": "US-395", "district": 9, "bbox": [37.4, -118.95, 37.645, -118.4], "textRoute": "US 395", "textMatch": ["Bishop", "Sherwin", "Toms Place", "Crowley", "Mammoth", "Jct of SR 203"] },
-        { "label": "US-395 Mammoth → June Lake Junction", "route": "US-395", "district": 9, "bbox": [37.645, -119.1, 37.9, -118.9], "textRoute": "US 395", "textMatch": ["Mono", "Mammoth", "June Lake", "Lee Vining", "Crestview", "Deadman", "Jct of SR 158", "Jct of SR 203"] },
+        { "label": "US-395 Bishop → Mammoth (Sherwin Grade)", "route": "US-395", "district": 9, "bbox": [37.4, -118.95, 37.645, -118.4], "textRoute": "US 395", "textMatch": ["Bishop", "Sherwin", "Toms Place", "Crowley", "Mammoth", "Jct of SR 203"], "textBeyond": ["north of the Jct of SR 203", "Jct of SR 158", "Jct of SR 108", "Lee Vining", "Bridgeport", "Nevada State Line"] },
+        { "label": "US-395 Mammoth → June Lake Junction", "route": "US-395", "district": 9, "bbox": [37.645, -119.1, 37.9, -118.9], "textRoute": "US 395", "textMatch": ["Mono", "Mammoth", "June Lake", "Lee Vining", "Crestview", "Deadman", "Jct of SR 158", "Jct of SR 203"], "textBeyond": ["Bridgeport", "Nevada State Line", "Jct of SR 108"] },
         { "label": "SR-158 June Lake Loop", "route": "SR-158", "district": 9, "bbox": [37.74, -119.14, 37.89, -119.04], "textRoute": "SR 158", "textMatch": ["Mono", "June Lake", "Grant Lake", "Silver Lake", "Gull Lake", "Jct of US 395"] }
       ],
       "roadCams": [
@@ -596,8 +596,8 @@
       "snowpack": { "type": "cdec", "id": "BLD", "name": "Bloods Creek", "elevFt": 7200 },
       "avalanche": { "center": "SAC", "zoneId": 2458 },
       "roads": [
-        { "label": "SR-4 Angels Camp → Arnold", "route": "SR-4", "district": 10, "bbox": [38.05, -120.55, 38.33, -120.22], "textRoute": "SR 4", "textMatch": ["Calaveras", "Angels Camp", "Murphys", "Arnold", "Alpine", "Bear Valley", "Ebbetts"] },
-        { "label": "SR-4 Arnold → Bear Valley", "route": "SR-4", "district": 10, "bbox": [38.33, -120.22, 38.5, -119.98], "textRoute": "SR 4", "textMatch": ["Calaveras", "Arnold", "Alpine", "Bear Valley", "Lake Alpine", "Ebbetts", "Mount Reba", "Mt Reba"] },
+        { "label": "SR-4 Angels Camp → Arnold", "route": "SR-4", "district": 10, "bbox": [38.05, -120.55, 38.33, -120.22], "textRoute": "SR 4", "textMatch": ["Calaveras", "Angels Camp", "Murphys", "Arnold", "Alpine", "Bear Valley", "Ebbetts"], "textBeyond": ["Mt Reba Turnoff", "Ebbetts Pass"] },
+        { "label": "SR-4 Arnold → Bear Valley", "route": "SR-4", "district": 10, "bbox": [38.33, -120.22, 38.5, -119.98], "textRoute": "SR 4", "textMatch": ["Calaveras", "Arnold", "Alpine", "Bear Valley", "Lake Alpine", "Ebbetts", "Mount Reba", "Mt Reba"], "textBeyond": ["Mt Reba Turnoff", "Ebbetts Pass"], "ignoreStations": ["Ebbetts Pass"] },
         { "label": "SR-207 Mt. Reba Road", "route": "SR-207", "district": 10, "bbox": [38.47, -120.05, 38.5, -120], "textRoute": "SR 207", "textMatch": ["Alpine", "Calaveras", "Bear Valley", "Mount Reba", "Mt Reba", "Ebbetts"] }
       ],
       "roadCams": [],
@@ -631,8 +631,8 @@
       },
       "snowpack": { "type": "cdec", "id": "GNL", "name": "Gianelli Meadow", "elevFt": 8400 },
       "roads": [
-        { "label": "SR-108 Sonora → Long Barn", "route": "SR-108", "district": 10, "bbox": [37.95, -120.45, 38.11, -120.1], "textRoute": "SR 108", "textMatch": ["Tuolumne", "Tuol", "Sonora", "Twain Harte", "Mi Wuk", "Long Barn"] },
-        { "label": "SR-108 Long Barn → Pinecrest", "route": "SR-108", "district": 10, "bbox": [38.11, -120.1, 38.26, -119.97], "textRoute": "SR 108", "textMatch": ["Tuolumne", "Tuol", "Long Barn", "Pinecrest", "Strawberry", "Dodge Ridge", "Sonora Pass"] }
+        { "label": "SR-108 Sonora → Long Barn", "route": "SR-108", "district": 10, "bbox": [37.95, -120.45, 38.11, -120.1], "textRoute": "SR 108", "textMatch": ["Tuolumne", "Tuol", "Sonora", "Twain Harte", "Mi Wuk", "Long Barn"], "textBeyond": ["east of Strawberry", "Sonora Pass"] },
+        { "label": "SR-108 Long Barn → Pinecrest", "route": "SR-108", "district": 10, "bbox": [38.11, -120.1, 38.26, -119.97], "textRoute": "SR 108", "textMatch": ["Tuolumne", "Tuol", "Long Barn", "Pinecrest", "Strawberry", "Dodge Ridge", "Sonora Pass"], "textBeyond": ["east of Strawberry", "Sonora Pass"], "ignoreStations": ["Sonora Pass"] }
       ],
       "roadCams": [],
       "links": {
@@ -665,8 +665,8 @@
       },
       "snowpack": { "type": "cdec", "id": "HNT", "name": "Huntington Lake (USBR)", "elevFt": 7000 },
       "roads": [
-        { "label": "SR-168 Prather → Shaver Lake", "route": "SR-168", "district": 6, "bbox": [37.03, -119.48, 37.18, -119.28], "textRoute": "SR 168", "textMatch": ["Fresno", "Auberry", "Prather", "Tollhouse", "Shaver", "Pineridge"] },
-        { "label": "SR-168 Shaver Lake → Huntington Lake", "route": "SR-168", "district": 6, "bbox": [37.15, -119.28, 37.28, -119.14], "textRoute": "SR 168", "textMatch": ["Fresno", "Shaver", "Huntington", "Lakeshore", "Big Creek", "China Peak"] }
+        { "label": "SR-168 Prather → Shaver Lake", "route": "SR-168", "district": 6, "bbox": [37.03, -119.48, 37.18, -119.28], "textRoute": "SR 168", "textMatch": ["Fresno", "Auberry", "Prather", "Tollhouse", "Shaver", "Pineridge"], "textBeyond": ["east of Shaver Lake", "Huntington Lake"] },
+        { "label": "SR-168 Shaver Lake → Huntington Lake", "route": "SR-168", "district": 6, "bbox": [37.15, -119.28, 37.28, -119.14], "textRoute": "SR 168", "textMatch": ["Fresno", "Shaver", "Huntington", "Lakeshore", "Big Creek", "China Peak"], "textBeyond": ["Tollhouse Rd"] }
       ],
       "roadCams": [],
       "links": {

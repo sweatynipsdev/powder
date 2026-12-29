@@ -2,6 +2,7 @@
   import { last24 as last24Of, localDate, prevDaysSnow, resortOpenStatus } from '../../shared/status';
   import type { ResortData, ResortSummary } from '../../shared/types';
   import AlertsBanner from '../components/AlertsBanner.svelte';
+  import AlertsMissing from '../components/AlertsMissing.svelte';
   import AvalanchePanel from '../components/AvalanchePanel.svelte';
   import CamsCarousel from '../components/CamsCarousel.svelte';
   import ModelPlume from '../components/charts/ModelPlume.svelte';
@@ -22,7 +23,10 @@
   import StarButton from '../components/StarButton.svelte';
   import StaleChip from '../components/StaleChip.svelte';
   import StationCard from '../components/StationCard.svelte';
+  import { clock } from '../lib/clock.svelte';
+  import { hoursFromNow } from '../lib/hours';
   import { prefs } from '../lib/prefs.svelte';
+  import { timeAgo } from '../lib/display';
   import { resortHref, type ResortTab } from '../lib/router.svelte';
 
   interface Props {
@@ -38,6 +42,7 @@
   let last24 = $derived(summary?.last24 ?? last24Of(r.report?.data, r.snowpack?.data));
   // The days before the one the data was built on, which "Last 24 Hours" covers.
   let observed = $derived(prevDaysSnow(r.reportedSnow, r.snowpack?.data, localDate(new Date(r.generatedAt), r.tz)));
+  let hourly = $derived(f ? hoursFromNow(f.hourly, r.tz, new Date(clock.now)) : null);
   let expert = $derived(r.expert?.data ?? null);
   let expertInitials = $derived(
     expert
@@ -53,8 +58,8 @@
 
   const TABS: { id: ResortTab; label: string }[] = [
     { id: 'weather', label: 'Weather' },
-    { id: 'summary', label: 'Snow Summary' },
-    { id: 'report', label: 'Snow Report' },
+    { id: 'summary', label: 'Summary' },
+    { id: 'report', label: 'Report' },
     { id: 'forecast', label: 'Forecast' },
   ];
 </script>
@@ -85,7 +90,7 @@
       <span class="small muted">Forecast Point</span>
       <ElevationToggle summitFt={r.summitFt} baseFt={r.baseFt} />
     </div>
-    <nav class="tabs hscroll" aria-label="Resort sections">
+    <nav class="tabs" aria-label="Resort sections">
       {#each TABS as t (t.id)}
         <!-- Replace, not push: Back should leave the resort, not step through its tabs. -->
         <a
@@ -102,6 +107,10 @@
   </header>
 
   <AlertsBanner alerts={r.alerts.data ?? []} detailed={r.alerts.data ?? []} />
+  {#if !r.alerts.status.ok}
+    <!-- Outside the US, alerts come from Environment and Climate Change Canada. -->
+    <AlertsMissing href={r.nws === null ? 'https://weather.gc.ca/' : (r.nws?.data?.url ?? 'https://www.weather.gov/')} />
+  {/if}
 
   {#if tab === 'summary'}
     <div class="row">
@@ -140,9 +149,13 @@
   {:else if tab === 'weather'}
     {#if f}
       <h2 class="section-title">Right Now</h2>
-      <RightNow forecast={f} elevation={e} station={r.snowpack?.data ?? null} />
-      <h2 class="section-title">Hourly Forecast</h2>
-      <HourlyTable hourly={f.hourly} elevation={e} />
+      {#if hourly}
+        <RightNow {hourly} elevation={e} station={r.snowpack?.data ?? null} tz={r.tz} />
+        <h2 class="section-title">Hourly Forecast</h2>
+        <HourlyTable {hourly} elevation={e} />
+      {:else}
+        <p class="card muted">The hourly forecast has run out: it was last updated {timeAgo(r.generatedAt, clock.now)}.</p>
+      {/if}
       <h2 class="section-title">Daily Forecast</h2>
       <DailyTable forecast={f} elevation={e} />
       <WeatherCharts periods={f.periods} baseFt={r.baseFt} summitFt={r.summitFt} />
@@ -237,16 +250,17 @@
     flex-wrap: wrap;
   }
   .tabs {
-    display: flex;
-    gap: 4px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     margin: 4px -16px 0;
-    padding: 0 16px;
+    padding: 0 8px;
     border-bottom: 1px solid var(--hairline);
   }
   .tabs a {
-    flex: none;
-    padding: 10px 12px 9px;
-    font-size: 17px;
+    display: grid;
+    place-items: center;
+    min-height: 46px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--muted);
     border-bottom: 3px solid transparent;

@@ -1,17 +1,18 @@
 <script lang="ts">
-  import type { Elev, ForecastData, SnowpackData } from '../../shared/types';
-  import { compass, hourLabel, weekdayOf } from '../lib/display';
+  // The hour in progress. The page passes hours from now on, so index 0 is always the present.
+  import type { Elev, HourlyData, SnowpackData } from '../../shared/types';
+  import { clockTime, compass, hourLabel, weekdayOf } from '../lib/display';
   import WeatherIcon from './icons/WeatherIcon.svelte';
 
   interface Props {
-    forecast: ForecastData;
+    hourly: HourlyData;
     elevation: Elev;
     station: SnowpackData | null;
+    tz: string;
   }
 
-  let { forecast: f, elevation, station }: Props = $props();
+  let { hourly: h, elevation, station, tz }: Props = $props();
   const SKY = { clear: 'Clear', partly: 'Partly cloudy', cloudy: 'Cloudy', snow: 'Snow', rain: 'Rain', mix: 'Rain and snow' } as const;
-  let h = $derived(f.hourly);
   let t = $derived(h.time[0]);
   let night = $derived(t ? Number(t.slice(11, 13)) < 6 || Number(t.slice(11, 13)) >= 18 : false);
 </script>
@@ -34,7 +35,7 @@
     </div>
     <footer class="small muted">
       Forecast for {hourLabel(t)} {weekdayOf(t)} at the {elevation}{station?.tempF !== null && station?.tempF !== undefined
-        ? ` · ${station.station.name} reads ${station.tempF}°F`
+        ? ` · ${station.station.name} read ${station.tempF}°F, ${clockTime(station.observedAt, tz)}`
         : ''}
     </footer>
   </section>

@@ -1,7 +1,9 @@
 <script lang="ts">
   import type { DataIndex } from '../../shared/types';
+  import AlertsMissing from '../components/AlertsMissing.svelte';
   import RoadsPanel from '../components/RoadsPanel.svelte';
   import { favorites, followed } from '../lib/favorites.svelte';
+  import { alertsMissing } from '../lib/issues';
   import { store } from '../lib/store.svelte';
 
   interface Props {
@@ -11,11 +13,15 @@
   let { index }: Props = $props();
   // App loads every favorite's file in the background; these fill in as they arrive.
   let shown = $derived(followed(index.resorts));
+  let noAlerts = $derived(shown.filter((r) => alertsMissing(index.sources[r.id])));
 </script>
 
 <div class="stack">
   <h1>Roads</h1>
   <p class="muted small sub">Chain controls, closures and highway cams for the drive to each of your favorites.</p>
+  {#if noAlerts.length}
+    <AlertsMissing names={noAlerts.length < shown.length ? noAlerts.map((r) => r.shortName) : []} />
+  {/if}
   {#if favorites.ready && shown.length === 0}
     <p class="card muted">No favorites yet. <a href="#/resorts">Star some resorts →</a></p>
   {/if}

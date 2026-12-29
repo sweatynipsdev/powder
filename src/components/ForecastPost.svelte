@@ -35,21 +35,22 @@
       </div>
     </header>
     <h2 class="title">{a.headline}</h2>
+    <p class="conf"><span class="status {TONE[a.modelAgreement.confidence]}"><span class="dot"></span>{a.modelAgreement.confidence} confidence</span></p>
 
     <h3>Summary</h3>
     <p>{a.summary ?? a.next5Days.split(/\n\n+/)[0]}</p>
 
+    <h3>What to Watch</h3>
+    <p>{a.whatToWatch}</p>
+
     <h3>Short Term Forecast</h3>
     {#each a.next5Days.split(/\n\n+/) as para, i (i)}<p>{para}</p>{/each}
 
-    <h3>Extended Forecast</h3>
-    <p>{a.extended6to16}</p>
-
-    <h3>Model Agreement <span class="status {TONE[a.modelAgreement.confidence]}"><span class="dot"></span>{a.modelAgreement.confidence} confidence</span></h3>
+    <h3>Model Agreement</h3>
     <p>{a.modelAgreement.summary}</p>
 
-    <h3>What to Watch</h3>
-    <p>{a.whatToWatch}</p>
+    <h3>Extended Forecast</h3>
+    <p>{a.extended6to16}</p>
 
     {#if a.ungrounded.length}
       <p class="warn small">⚠ Contains numbers not found in the forecast data: {a.ungrounded.join(', ')}</p>
@@ -103,6 +104,9 @@
     margin: 0 0 12px;
     font-size: 17px;
     line-height: 1.55;
+  }
+  .conf {
+    margin: 0;
   }
   .warn {
     color: var(--text);

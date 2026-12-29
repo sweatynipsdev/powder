@@ -4,7 +4,8 @@
 //   3. Tapping works: a timeline day opens its details, the model chart shows a tooltip
 //   4. Offline: once the service worker has cached the app and data, the app still loads
 //      with the network off and says it's showing cached data.
-//   5. The Refresh button against a mocked GitHub (never the real one): Settings, a tap
+//   5. Live roads against a mocked Caltrans: down, retried, then current
+//   6. The Refresh button against a mocked GitHub (never the real one): Settings, a tap
 //      from queued to new data, a budget block, a rejected token, and Remove.
 //
 //   npm run e2e [-- <screenshot dir>]     (default: screens/, gitignored)
@@ -264,6 +265,63 @@ try {
 
   check(errors.length === 0, `no page errors${errors.length ? `: ${errors.join('; ')}` : ''}`);
   await ctx.close();
+
+  // --- Live roads and missing alerts (WebKit, Caltrans mocked) -------------------------
+  {
+    const lctx = await wk.newContext({ ...devices['iPhone 14'], colorScheme: 'dark', serviceWorkers: 'block' });
+    await lctx.addInitScript(() => localStorage.setItem('powder.favorites', '["mammoth"]'));
+    const lp = await lctx.newPage();
+    const lerrors: string[] = [];
+    lp.on('pageerror', (e) => lerrors.push(e.message));
+    let caltrans: 'down' | 'R-2' = 'down';
+    let asked = 0;
+    // One chain-control station on the Sherwin Grade; no closures. Real responses allow any origin.
+    await lctx.route(/^https:\/\/cwwp2\.dot\.ca\.gov\/data\/d\d+\/(cc|lcs)\//, (route) => {
+      asked++;
+      if (caltrans === 'down') return route.abort();
+      const cc = {
+        inService: 'true',
+        location: { locationName: 'Test Station', latitude: '37.55', longitude: '-118.65', route: 'US-395', direction: 'North' },
+        statusData: { status: caltrans, statusDescription: 'Chains required except 4WD with snow tires.' },
+      };
+      return route.fulfill({ json: { data: route.request().url().includes('/cc/') ? [{ cc }] : [] }, headers: { 'access-control-allow-origin': '*' } });
+    });
+    // Alerts failed for every resort, as when the NWS refused the 2026-12-28 update.
+    await lctx.route('**/data/data.json*', async (route) => {
+      const res = await route.fetch();
+      const d = await res.json();
+      for (const x of d.resorts) x.alerts = [];
+      for (const x of Object.values(d.sources) as Record<string, unknown>[]) x.alerts = { ok: false, stale: false, fetchedAt: null };
+      return route.fulfill({ json: d });
+    });
+
+    await lp.goto(URL);
+    await lp.waitForSelector(HOME);
+    check(await lp.getByText('Weather alerts unavailable').isVisible(), 'Favorites says when weather alerts failed to load');
+    check(await lp.locator('.best .travel', { hasText: "alerts didn't load" }).isVisible(), 'the best bet says its storm warnings are unknown');
+    check(asked === 0, 'Favorites alone does not download road data from Caltrans');
+
+    await lp.goto(URL + '#/roads');
+    const panel = lp.locator('section[aria-label="Roads"]');
+    await panel.getByText("Couldn't reach Caltrans").waitFor({ timeout: 10_000 });
+    check((await panel.locator('li').count()) === 3, "with Caltrans down, the last update's roads stay up");
+    caltrans = 'R-2';
+    await panel.getByRole('button', { name: 'Retry' }).tap();
+    await panel.getByText('Live from Caltrans').waitFor({ timeout: 10_000 });
+    check(await panel.locator('li', { hasText: 'Sherwin Grade' }).getByText('Chains R-2').isVisible(), 'Retry brings in the current chain controls');
+    await lp.screenshot({ path: join(out, 'roads-live.png'), fullPage: true });
+    await lp.goto(URL + '#/');
+    await lp.waitForSelector(HOME);
+    check(await lp.locator(HOME).getByText('Roads: Chains R-2').isVisible(), 'Favorites then shows the same live road status');
+
+    // All four resort tabs fit, and the hourly forecast starts at the present.
+    await lp.goto(URL + '#/r/mammoth/weather');
+    await lp.waitForSelector('nav.tabs');
+    const tabs = await lp.locator('nav.tabs a').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((b) => ({ left: b.left, right: b.right, height: b.height, wide: innerWidth })));
+    check(tabs.length === 4 && tabs.every((t) => t.left >= 0 && t.right <= t.wide && t.height >= 44), 'all four resort tabs fit on screen and are big enough to tap');
+    check(lerrors.length === 0, `no page errors with live roads${lerrors.length ? `: ${lerrors.join('; ')}` : ''}`);
+    await lctx.close();
+  }
 
   // --- Refresh button (WebKit, GitHub mocked, fake clock) ------------------------------
   // Every GitHub request is answered here and anything not mocked is refused, so this can

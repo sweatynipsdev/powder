@@ -287,6 +287,17 @@ export interface AvalancheData {
 /** Caltrans's chain-control levels, plus "advisory" for states that advise traction tires before requiring them. */
 export type RoadStatus = 'clear' | 'advisory' | 'R-1' | 'R-2' | 'R-3' | 'closed' | 'unknown';
 
+/** Where a Caltrans segment is, so the app can read its current status straight from Caltrans. */
+export interface CaltransLive {
+  district: number;
+  /** The route as the feeds write it, plus known mislabels. */
+  routes: string[];
+  /** [south, west, north, east] in degrees. */
+  bbox: [number, number, number, number];
+  /** Stations inside the box to skip, by name. */
+  ignore?: string[];
+}
+
 export interface RoadSegment {
   label: string;
   route: string;
@@ -299,6 +310,8 @@ export interface RoadSegment {
   closures: { description: string; start: string | null; end: string | null }[];
   /** Caltrans highway-conditions statements relevant to this segment. */
   notes: string[];
+  /** Caltrans only; absent for WSDOT and in older data. */
+  live?: CaltransLive;
 }
 
 export interface RoadsData {
@@ -470,7 +483,8 @@ export interface ResortSummary {
   /** Daily (5am-5am) blend for the first 10 days, both elevations. */
   days: { date: string; summit: number | null; base: number | null }[];
   reported: { h24: number | null; updatedAt: string | null; fresh: boolean } | null;
-  alerts: { event: string; headline: string; winter: boolean; source?: 'NWS' | 'ECCC' }[];
+  /** `onset` and `ends` are resort-local wall-clock times, absent in older data. */
+  alerts: { event: string; headline: string; winter: boolean; source?: 'NWS' | 'ECCC'; onset?: string | null; ends?: string | null }[];
   avalanche: { overall: number; text: string } | null;
   roads: RoadStatus | null;
   /** The agency's own words for that worst status (WSDOT); absent for Caltrans and older data. */

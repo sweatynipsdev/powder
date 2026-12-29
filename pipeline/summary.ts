@@ -2,6 +2,7 @@
 
 import { last24, resortOpenStatus } from '../shared/status';
 import type { DataIndex, ResortData, ResortSummary, SourceKey, SourceStatus } from '../shared/types';
+import { localIso } from './clock';
 
 const SOURCE_KEYS: SourceKey[] = ['forecast', 'cpc', 'snowpack', 'nws', 'alerts', 'afd', 'avalanche', 'roads', 'report', 'expert'];
 
@@ -20,6 +21,8 @@ export function summarize(r: ResortData, at: Date): ResortSummary {
   const f = r.forecast.data;
   const report = r.report?.data;
   const statuses = sourceStatuses(r);
+  // The NWS writes local times and Canada writes UTC: make both the resort's wall clock.
+  const local = (iso: string | null) => (iso ? localIso(new Date(iso), r.tz) : null);
   return {
     id: r.id,
     name: r.name,
@@ -34,7 +37,7 @@ export function summarize(r: ResortData, at: Date): ResortSummary {
     buckets: f ? { d1_5: f.buckets.d1_5, d6_10: f.buckets.d6_10 } : null,
     days: (f?.days ?? []).slice(0, STRIP_DAYS).map((d) => ({ date: d.date, summit: d.snow.summit.blend, base: d.snow.base.blend })),
     reported: report ? { h24: report.h24, updatedAt: report.updatedAt, fresh: report.fresh } : null,
-    alerts: (r.alerts.data ?? []).map((a) => ({ event: a.event, headline: a.headline, winter: a.winter, source: a.source })),
+    alerts: (r.alerts.data ?? []).map((a) => ({ event: a.event, headline: a.headline, winter: a.winter, source: a.source, onset: local(a.onset), ends: local(a.ends) })),
     avalanche: r.avalanche?.data ? { overall: r.avalanche.data.overall, text: r.avalanche.data.overallText } : null,
     roads: r.roads?.data?.worst ?? null,
     roadsText: r.roads?.data?.segments.find((s) => s.status === r.roads!.data!.worst)?.restriction ?? null,

@@ -1,6 +1,10 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
+  import { applyLive, liveDistricts, noticeDisagrees } from '../../shared/roads';
   import type { Cam, RoadsData, SourceStatus } from '../../shared/types';
-  import { clockTime, ROAD_STATUS } from '../lib/display';
+  import { clock } from '../lib/clock.svelte';
+  import { clockTime, ROAD_STATUS, timeAgo } from '../lib/display';
+  import { current, ensureLive, live } from '../lib/liveRoads.svelte';
   import CamViewer from './CamViewer.svelte';
   import StaleChip from './StaleChip.svelte';
 
@@ -14,6 +18,23 @@
 
   let open = $state<number | null>(null);
 
+  // Caltrans's current readings on top of the last update's, renewed while the panel is on screen.
+  let districts = $derived(liveDistricts(roads));
+  let have = $derived(current(clock.now));
+  let shown = $derived(roads ? applyLive(roads, have, new Date(clock.now)) : null);
+  let read = $derived(districts.filter((d) => have[d]).map((d) => have[d].at));
+  let liveState = $derived(
+    !districts.length ? null : read.length === districts.length ? 'live' : districts.some((d) => live.loading.includes(d)) ? 'loading' : 'failed',
+  );
+  $effect(() => {
+    void clock.now;
+    const need = districts;
+    untrack(() => ensureLive(need));
+  });
+
+  /** The stations say clear but a written notice for the same stretch says chains: don't show a green tick. */
+  const NOTICE = { tone: 'warning', label: 'See chain notice', icon: '!' } as const;
+
   // Data cached on a phone before WSDOT was added has no agencies: it was all Caltrans.
   const AGENCIES: Record<string, { caption: string; link: { label: string; url: string } }> = {
     Caltrans: { caption: 'Caltrans chain controls and highway conditions', link: { label: 'Caltrans QuickMap', url: 'https://quickmap.dot.ca.gov/' } },
@@ -24,12 +45,21 @@
 
 <section class="card" aria-label="Roads">
   <div class="head">
-    <StaleChip {status} hasData={!!roads} />
+    {#if liveState === 'live'}
+      <span class="small livebar"><span class="ldot"></span>Live from Caltrans · checked {timeAgo(new Date(Math.min(...read)).toISOString(), clock.now)}</span>
+    {:else if liveState === 'loading'}
+      <span class="small muted">Checking Caltrans… showing {clockTime(status.fetchedAt)}</span>
+    {:else if liveState === 'failed'}
+      <span class="small secondary">Couldn't reach Caltrans. Showing {clockTime(status.fetchedAt)}.</span>
+      <button type="button" class="retry" onclick={() => ensureLive(districts, true)}>Retry</button>
+    {:else}
+      <StaleChip {status} hasData={!!roads} />
+    {/if}
   </div>
-  {#if roads}
+  {#if shown}
     <ul>
-      {#each roads.segments as s (s.label)}
-        {@const st = ROAD_STATUS[s.status]}
+      {#each shown.segments as s (s.label)}
+        {@const st = noticeDisagrees(s) ? NOTICE : ROAD_STATUS[s.status]}
         <li>
           <div class="row">
             <span class="secondary">{s.label}</span>
@@ -45,7 +75,13 @@
         </li>
       {/each}
     </ul>
-    <p class="small muted">{agencies.map((a) => a.caption).join(' · ')}{roads.textAsOf ? `, as of ${roads.textAsOf}` : ''}.</p>
+    <p class="small muted">
+      {#if liveState === 'live'}
+        Chain controls and closures are live.{shown.textAsOf ? ` Written notices are from ${shown.textAsOf}.` : ''}
+      {:else}
+        {agencies.map((a) => a.caption).join(' · ')}{shown.textAsOf ? `, as of ${shown.textAsOf}` : ''}.
+      {/if}
+    </p>
   {/if}
   {#if cams.length}
     <div class="cams">
@@ -73,6 +109,30 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+  }
+  .livebar {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--text-2);
+    font-weight: 600;
+  }
+  .ldot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--good);
+  }
+  .retry {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    background: var(--card-2);
+    color: var(--accent);
+    font: inherit;
+    font-weight: 700;
   }
   ul {
     list-style: none;

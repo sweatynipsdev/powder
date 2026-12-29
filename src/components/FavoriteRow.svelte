@@ -1,19 +1,32 @@
 <script lang="ts">
-  import type { ResortSummary } from '../../shared/types';
+  import type { ResortSummary, SourceKey, SourceStatus } from '../../shared/types';
+  import { clock } from '../lib/clock.svelte';
   import { avalancheTone, fmtSnow, fmtSnowRange, ROAD_STATUS } from '../lib/display';
+  import { sourceIssues } from '../lib/issues';
+  import { liveWorst } from '../lib/liveRoads.svelte';
   import { prefs } from '../lib/prefs.svelte';
   import { resortHref } from '../lib/router.svelte';
+  import { store } from '../lib/store.svelte';
   import MiniBars from './MiniBars.svelte';
 
   interface Props {
     resort: ResortSummary;
+    /** How each source did in the last update. */
+    sources: Partial<Record<SourceKey, SourceStatus>> | undefined;
   }
 
-  let { resort: r }: Props = $props();
+  const SHOWN_ISSUES = 2;
+
+  let { resort: r, sources }: Props = $props();
   let e = $derived(prefs.elevation);
   let next5 = $derived(r.buckets?.d1_5[e] ?? null);
   let next10 = $derived(r.buckets?.d6_10[e] ?? null);
-  let road = $derived(r.roads && r.roads !== 'clear' && r.roads !== 'unknown' ? ROAD_STATUS[r.roads] : null);
+  // The Roads screen's live reading, once there is one, so the two never disagree.
+  let liveRoad = $derived(liveWorst(store.resorts[r.id]?.roads?.data, clock.now));
+  let roadStatus = $derived(liveRoad ?? r.roads);
+  let road = $derived(roadStatus && roadStatus !== 'clear' && roadStatus !== 'unknown' ? ROAD_STATUS[roadStatus] : null);
+  // Missing alerts get their own notice at the top of Favorites.
+  let issues = $derived(sourceIssues(sources, clock.now, ['alerts']));
   let winter = $derived(r.alerts.filter((a) => a.winter));
   const rangeOf = (a: typeof next5) => (a?.range && fmtSnowRange(a.range) !== fmtSnow(a.blend) ? `${fmtSnowRange(a.range)}"` : '');
 </script>
@@ -51,16 +64,19 @@
 
   {#if r.headline}<p class="headline">{r.headline}</p>{/if}
 
-  {#if winter.length || road || (r.avalanche && r.avalanche.overall > 0) || r.staleSources.length}
+  {#if winter.length || road || (r.avalanche && r.avalanche.overall > 0) || issues.length}
     <div class="chips">
       {#each winter as a (a.headline)}
         <span class="status-pill critical"><span class="d"></span>{a.event}</span>
       {/each}
-      {#if road}<span class="status-pill {road.tone}"><span class="d"></span>Roads: {r.roadsText ?? road.label}</span>{/if}
+      {#if road}<span class="status-pill {road.tone}"><span class="d"></span>Roads: {(liveRoad ? null : r.roadsText) ?? road.label}</span>{/if}
       {#if r.avalanche && r.avalanche.overall > 0}
         <span class="status-pill {avalancheTone(r.avalanche.overall)}"><span class="d"></span>Avalanche: {r.avalanche.text}</span>
       {/if}
-      {#if r.staleSources.length}<span class="status-pill warning"><span class="d"></span>{r.staleSources.length} stale</span>{/if}
+      {#each issues.slice(0, SHOWN_ISSUES) as i (i.key)}
+        <span class="status-pill warning"><span class="d"></span>{i.text}</span>
+      {/each}
+      {#if issues.length > SHOWN_ISSUES}<span class="status-pill">+{issues.length - SHOWN_ISSUES} more out of date</span>{/if}
     </div>
   {/if}
 </a>
