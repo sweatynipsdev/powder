@@ -5,7 +5,8 @@
 //   4. Offline: once the service worker has cached the app and data, the app still loads
 //      with the network off and says it's showing cached data.
 //   5. Live roads against a mocked Caltrans: down, retried, then current
-//   6. The Refresh button against a mocked GitHub (never the real one): Settings, a tap
+//   6. Feeds that list the same notice, closure or alert twice
+//   7. The Refresh button against a mocked GitHub (never the real one): Settings, a tap
 //      from queued to new data, a budget block, a rejected token, and Remove.
 //
 //   npm run e2e [-- <screenshot dir>]     (default: screens/, gitignored)
@@ -321,6 +322,52 @@ try {
     check(tabs.length === 4 && tabs.every((t) => t.left >= 0 && t.right <= t.wide && t.height >= 44), 'all four resort tabs fit on screen and are big enough to tap');
     check(lerrors.length === 0, `no page errors with live roads${lerrors.length ? `: ${lerrors.join('; ')}` : ''}`);
     await lctx.close();
+  }
+
+  // --- Feeds that repeat themselves (WebKit) -------------------------------------------
+  // On 2026-12-29 Caltrans listed one SR-89 chain notice twice. The panel used each notice's
+  // text as its list key, Svelte threw on the duplicate, and tapping Roads did nothing.
+  {
+    const dctx = await wk.newContext({ ...devices['iPhone 14'], colorScheme: 'dark', serviceWorkers: 'block' });
+    await dctx.addInitScript(() => localStorage.setItem('powder.favorites', '["mammoth"]'));
+    const dp = await dctx.newPage();
+    const derrors: string[] = [];
+    dp.on('pageerror', (e) => derrors.push(e.message));
+    await dctx.route(/^https:\/\/cwwp2\.dot\.ca\.gov\//, (route) => route.abort());
+    const NOTICE = 'Chains are required on a repeated test stretch';
+    const CLOSURE = 'Northbound Test Rd to Test Creek: full closure (Test work)';
+    await dctx.route('**/data/resorts/mammoth.json*', async (route) => {
+      const d = await (await route.fetch()).json();
+      const s = d.roads.data.segments[0];
+      s.notes = [NOTICE, NOTICE];
+      // The same closure on two nights: same words, different times.
+      s.closures = [1, 2].map((n) => ({ description: CLOSURE, start: `2027-01-0${n}T06:00:00Z`, end: `2027-01-0${n}T12:00:00Z` }));
+      return route.fulfill({ json: d });
+    });
+    let repeatAlerts = false;
+    await dctx.route('**/data/data.json*', async (route) => {
+      const d = await (await route.fetch()).json();
+      if (!repeatAlerts) return route.fulfill({ json: d });
+      const alert = { event: 'Test Warning', headline: 'Test Warning issued by NWS', winter: true, source: 'NWS', onset: null, ends: null };
+      for (const x of d.resorts) if (x.id === 'mammoth') x.alerts = [alert, alert];
+      return route.fulfill({ json: d });
+    });
+
+    await dp.goto(URL);
+    await dp.waitForSelector(HOME);
+    await dp.waitForLoadState('networkidle');
+    await dp.locator('nav.tabbar a', { hasText: 'Roads' }).tap();
+    const roads = await dp.locator('main h1', { hasText: 'Roads' }).waitFor({ timeout: 5_000 }).then(() => true, () => false);
+    check(roads, 'tapping Roads opens it when Caltrans repeats a notice and a closure');
+    check((await dp.getByText(NOTICE).count()) === 1, 'a repeated notice is shown once');
+    check((await dp.getByText(CLOSURE).count()) === 2, 'the same closure on two nights is shown twice');
+    repeatAlerts = true;
+    await dp.goto(URL + '#/');
+    await dp.reload();
+    const home = await dp.waitForSelector(HOME, { timeout: 5_000 }).then(() => true, () => false);
+    check(home, 'Favorites opens when two alerts share a headline');
+    check(derrors.length === 0, `no page errors with repeated feed entries${derrors.length ? `: ${derrors.join('; ')}` : ''}`);
+    await dctx.close();
   }
 
   // --- Refresh button (WebKit, GitHub mocked, fake clock) ------------------------------

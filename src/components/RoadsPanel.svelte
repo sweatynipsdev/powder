@@ -68,10 +68,11 @@
           {#if s.worst}
             <p class="small secondary">{s.worst.name}: {s.worst.description}{s.worst.since ? ` (since ${s.worst.since.replace('T', ' ')})` : ''}</p>
           {/if}
-          {#each s.closures as c (c.description)}
+          <!-- Caltrans repeats itself: never key on its wording, or a repeat stops the screen from drawing. -->
+          {#each s.closures as c, i (i)}
             <p class="small secondary">⛔ {c.description}{c.start ? ` · ${clockTime(c.start)}` : ''}{c.end ? `–${clockTime(c.end)}` : ''}</p>
           {/each}
-          {#each s.notes as n (n)}<p class="small muted">{n}</p>{/each}
+          {#each [...new Set(s.notes)] as n (n)}<p class="small muted">{n}</p>{/each}
         </li>
       {/each}
     </ul>

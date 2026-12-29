@@ -66,7 +66,7 @@
 
   {#if winter.length || road || (r.avalanche && r.avalanche.overall > 0) || issues.length}
     <div class="chips">
-      {#each winter as a (a.headline)}
+      {#each winter as a, i (i)}
         <span class="status-pill critical"><span class="d"></span>{a.event}</span>
       {/each}
       {#if road}<span class="status-pill {road.tone}"><span class="d"></span>Roads: {(liveRoad ? null : r.roadsText) ?? road.label}</span>{/if}
