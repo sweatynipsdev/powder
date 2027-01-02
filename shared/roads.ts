@@ -84,15 +84,18 @@ export interface LcsFeed {
     lcs: {
       location: {
         travelFlowDirection: string;
-        begin: { beginLocationName: string; beginLatitude: string; beginLongitude: string; beginRoute: string };
-        end: { endLocationName: string };
+        begin: { beginLocationName: string; beginNearbyPlace?: string; beginLatitude: string; beginLongitude: string; beginRoute: string };
+        end: { endLocationName: string; endNearbyPlace?: string; endLatitude?: string; endLongitude?: string };
       };
       closure: {
         facility: string;
         typeOfClosure: string;
         typeOfWork: string;
         closureTimestamp: { closureStartEpoch: string; closureEndEpoch: string; isClosureEndIndefinite: string };
+        /** In place, lifted and cancelled. A lifted closure can stay in the feed for hours. */
         code1097: { isCode1097: string };
+        code1098?: { isCode1098: string };
+        code1022?: { isCode1022: string };
       };
     };
   }[];
@@ -102,6 +105,8 @@ export interface Closure {
   route: string;
   lat: number;
   lon: number;
+  endLat: number;
+  endLon: number;
   description: string;
   start: string | null;
   end: string | null;
@@ -109,12 +114,21 @@ export interface Closure {
 
 const epochIso = (s: string) => (s && Number(s) > 0 ? new Date(Number(s) * 1000).toISOString() : null);
 
+/**
+ * The roads themselves, not ramps, rest areas or side streets. Caltrans files freeways as
+ * "Mainline" and nearly every mountain road, US-395 included, as "Conventional Hwy".
+ */
+const ROADWAYS = ['Mainline', 'Conventional Hwy'];
+/** Seasonal gates on the passes and past the resorts; they're shut all winter and never on the drive. */
+const SEASONAL = /winter closure/i;
+
 export function parseLcs(json: LcsFeed, at: Date): Closure[] {
   if (!Array.isArray(json?.data)) throw new Error('unexpected lane-closure feed');
   const t = at.getTime() / 1000;
   return json.data
     .map(({ lcs }) => lcs)
-    .filter((c) => c.closure.facility === 'Mainline' && c.closure.typeOfClosure === 'Full')
+    .filter(({ closure: c }) => ROADWAYS.includes(c.facility) && c.typeOfClosure === 'Full' && !SEASONAL.test(c.typeOfWork))
+    .filter(({ closure: c }) => c.code1098?.isCode1098 !== 'true' && c.code1022?.isCode1022 !== 'true')
     .filter((c) => {
       const start = Number(c.closure.closureTimestamp.closureStartEpoch);
       const end = Number(c.closure.closureTimestamp.closureEndEpoch);
@@ -123,12 +137,18 @@ export function parseLcs(json: LcsFeed, at: Date): Closure[] {
       return (inPlace || start <= t + UPCOMING_CLOSURE_HOURS * 3600) && (indefinite || !end || end >= t);
     })
     .map((c) => {
-      const l = c.location;
+      const { begin, end, travelFlowDirection } = c.location;
+      const lat = Number(begin.beginLatitude);
+      const lon = Number(begin.beginLongitude);
+      const from = begin.beginLocationName || begin.beginNearbyPlace;
+      const to = end.endLocationName || end.endNearbyPlace;
       return {
-        route: l.begin.beginRoute,
-        lat: Number(l.begin.beginLatitude),
-        lon: Number(l.begin.beginLongitude),
-        description: `${l.travelFlowDirection}bound ${l.begin.beginLocationName} to ${l.end.endLocationName}: full closure (${c.closure.typeOfWork})`,
+        route: begin.beginRoute,
+        lat,
+        lon,
+        endLat: Number(end.endLatitude) || lat,
+        endLon: Number(end.endLongitude) || lon,
+        description: `${travelFlowDirection}bound ${from} to ${to}: full closure (${c.closure.typeOfWork})`,
         start: epochIso(c.closure.closureTimestamp.closureStartEpoch),
         end: c.closure.closureTimestamp.isClosureEndIndefinite === 'true' ? null : epochIso(c.closure.closureTimestamp.closureEndEpoch),
       };
@@ -136,6 +156,33 @@ export function parseLcs(json: LcsFeed, at: Date): Closure[] {
 }
 
 // --- one stretch of road ---------------------------------------------------------
+
+/** About 0.7 miles. A closure that only touches the edge of a stretch belongs to the next one. */
+const EDGE_DEG = 0.01;
+
+/**
+ * Whether a closure is on this stretch: wholly inside it, or the straight line between its ends
+ * runs through it. The line matters for long closures, which can start and end outside a stretch.
+ */
+function closes(c: Closure, [s, w, n, e]: CaltransLive['bbox']): boolean {
+  if (inBox(c.lat, c.lon, [s, w, n, e]) && inBox(c.endLat, c.endLon, [s, w, n, e])) return true;
+  // Clip the line to the box, one axis at a time; what's left is the part inside.
+  let from = 0;
+  let to = 1;
+  for (const [a, b, lo, hi] of [
+    [c.lat, c.endLat, s + EDGE_DEG, n - EDGE_DEG],
+    [c.lon, c.endLon, w + EDGE_DEG, e - EDGE_DEG],
+  ]) {
+    if (a === b) {
+      if (a < lo || a > hi) return false;
+      continue;
+    }
+    const t = [(lo - a) / (b - a), (hi - a) / (b - a)];
+    from = Math.max(from, Math.min(...t));
+    to = Math.min(to, Math.max(...t));
+  }
+  return from <= to;
+}
 
 type Conditions = Pick<RoadSegment, 'status' | 'stations' | 'worst' | 'closures'>;
 
@@ -154,7 +201,7 @@ export function conditions(where: CaltransLive, stations: ChainStation[], closur
       worst = s;
     }
   }
-  const mine = closures.filter((c) => routes.has(c.route) && inBox(c.lat, c.lon, where.bbox));
+  const mine = closures.filter((c) => routes.has(c.route) && closes(c, where.bbox));
   if (mine.some((c) => started(c, at))) status = 'closed';
   return {
     status,

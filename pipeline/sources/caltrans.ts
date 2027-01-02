@@ -1,4 +1,4 @@
-// Caltrans road conditions for the drive: chain controls (CWWP2 cc feed), full mainline
+// Caltrans road conditions for the drive: chain controls (CWWP2 cc feed), full
 // closures (CWWP2 lcs feed) and the highway-conditions text from roads.dot.ca.gov. The feeds
 // are read by shared/roads.ts, which the app also uses to refresh them on the phone. The text
 // page can't be read from a web page, so notices only change with a full update.

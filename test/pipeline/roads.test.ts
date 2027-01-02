@@ -19,7 +19,7 @@ const station = (status: string, over: Partial<ReturnType<typeof parseCc>[number
   ...parseCc({ data: [{ cc: { inService: 'true', location: { locationName: 'Tom_s Place', latitude: '37.5', longitude: '-118.6', route: 'US-395', direction: 'North' }, statusData: { status, statusDescription: `${status} text` } } }] })[0],
   ...over,
 });
-const closure = (start: string | null, end: string | null = null) => ({ route: 'US-395', lat: 37.5, lon: -118.6, description: 'Northbound A to B: full closure', start, end });
+const closure = (start: string | null, end: string | null = null) => ({ route: 'US-395', lat: 37.5, lon: -118.6, endLat: 37.5, endLon: -118.6, description: 'Northbound A to B: full closure', start, end });
 const published = (over: Partial<RoadSegment> = {}): RoadsData => ({
   segments: [
     { label: 'x', route: 'US-395', status: 'clear', restriction: null, stations: 3, worst: null, closures: [], notes: ['A notice'], live: { district: 9, routes: ['US-395'], bbox: box }, ...over },
@@ -87,6 +87,79 @@ describe('conditions', () => {
     expect(later.status).toBe('clear');
     expect(later.closures).toHaveLength(1);
     expect(conditions(where, [station('R-0')], [closure('2026-12-29T01:00:00Z')], AT).status).toBe('closed');
+  });
+});
+
+describe('full closures', () => {
+  // Real entries from Caltrans District 9 on the evening of 2027-01-01, when US-395 was closed
+  // from the foot of Sherwin Grade to Bridgeport and the app still said R-2.
+  const NOW = new Date('2027-01-02T03:05:00Z');
+  const GORGE = ['Gorge Road', '37.445772', '-118.572277'] as const;
+  const JCT_203 = ['Route 395/203 Grade Separation', '37.639581', '-118.913415'] as const;
+  const JCT_182 = ['Route 182', '38.255132', '-119.223097'] as const;
+  type Place = readonly [string, string, string];
+  const epoch = (iso: string) => String(Date.parse(iso) / 1000);
+  const entry = (from: Place, to: Place, over: { route?: string; facility?: string; work?: string; ended?: boolean; cancelled?: boolean } = {}) => ({
+    lcs: {
+      location: {
+        travelFlowDirection: 'North / South',
+        begin: { beginLocationName: from[0], beginNearbyPlace: 'Bishop', beginLatitude: from[1], beginLongitude: from[2], beginRoute: over.route ?? 'US-395' },
+        end: { endLocationName: to[0], endNearbyPlace: 'Bridgeport', endLatitude: to[1], endLongitude: to[2] },
+      },
+      closure: {
+        facility: over.facility ?? 'Conventional Hwy',
+        typeOfClosure: 'Full',
+        typeOfWork: over.work ?? 'Emergency Closure Storm Event',
+        closureTimestamp: { closureStartEpoch: epoch('2027-01-01T23:30:00Z'), closureEndEpoch: epoch('2027-01-02T00:30:00Z'), isClosureEndIndefinite: 'true' },
+        code1097: { isCode1097: 'true' },
+        code1098: { isCode1098: String(over.ended ?? false) },
+        code1022: { isCode1022: String(over.cancelled ?? false) },
+      },
+    },
+  });
+  const statusOf = (label: string, ...entries: ReturnType<typeof entry>[]) => {
+    const s = seg(label);
+    return conditions({ district: s.district, routes: [s.route, ...s.aliases], bbox: s.bbox }, [], parseLcs({ data: entries }, NOW), NOW).status;
+  };
+
+  it('closes the drive to Mammoth when US-395 is shut on Sherwin Grade', () => {
+    expect(statusOf('US-395 Bishop', entry(GORGE, JCT_182))).toBe('closed');
+  });
+
+  it('closes a stretch the closure runs straight through, and not the one before it', () => {
+    expect(statusOf('US-395 Mammoth', entry(GORGE, JCT_182))).toBe('closed');
+    expect(statusOf('US-395 Inyokern', entry(GORGE, JCT_182))).toBe('unknown');
+  });
+
+  it("leaves the drive to Mammoth open when the closure starts at Mammoth's turnoff and heads north", () => {
+    expect(statusOf('US-395 Bishop', entry(JCT_203, JCT_182))).toBe('unknown');
+    expect(statusOf('US-395 Mammoth', entry(JCT_203, JCT_182))).toBe('closed');
+  });
+
+  it('ignores a closure that was lifted or cancelled', () => {
+    expect(statusOf('US-395 Bishop', entry(GORGE, JCT_182, { ended: true }))).toBe('unknown');
+    expect(statusOf('US-395 Bishop', entry(GORGE, JCT_182, { cancelled: true }))).toBe('unknown');
+  });
+
+  it('ignores the winter gate past Main Lodge, but not a storm closure on the same road', () => {
+    const gate = [['Madera/Mono County Line', '37.653', '-119.061'], ['Winter Closure Point W of MMSA', '37.651', '-119.043']] as const;
+    expect(statusOf('SR-203', entry(...gate, { route: 'SR-203', work: 'Winter Closure' }))).toBe('unknown');
+    expect(statusOf('SR-203', entry(...gate, { route: 'SR-203' }))).toBe('closed');
+  });
+
+  it('keeps the long Angeles Crest closure west of Big Pines off the road to Mountain High', () => {
+    const crest = entry(['Islip Saddle/JCT SR 39', '34.356867', '-117.851084'], ['Vincent Gulch Rd', '34.373397', '-117.751911'], { route: 'SR-2', work: 'Emergency Work' });
+    expect(statusOf('SR-2 Wrightwood', crest)).toBe('unknown');
+  });
+
+  it('still ignores ramps, rest areas and side streets', () => {
+    for (const facility of ['On Ramp', 'Off Ramp', 'Rest Area', 'Surface Street']) expect(statusOf('US-395 Bishop', entry(GORGE, GORGE, { facility }))).toBe('unknown');
+    expect(statusOf('US-395 Bishop', entry(GORGE, GORGE, { facility: 'Mainline' }))).toBe('closed');
+  });
+
+  it('names the nearby town when Caltrans leaves a place blank', () => {
+    const [c] = parseLcs({ data: [entry(['', '37.5', '-118.6'], ['', '37.6', '-118.8'])] }, NOW);
+    expect(c.description).toContain('Bishop to Bridgeport');
   });
 });
 

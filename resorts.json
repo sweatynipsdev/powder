@@ -818,7 +818,7 @@
         "ignore": ["Santa Barbara", "Ventura", "Central Coast", "marine layer", "coastal", "beaches", "Santa Susana", "San Fernando", "LA Basin", "Malibu", "Point Mugu", "Antelope Valley"]
       },
       "roads": [
-        { "label": "SR-2 Wrightwood → Big Pines", "route": "SR-2", "district": 8, "bbox": [34.33, -117.8, 34.42, -117.6], "textRoute": "SR 2", "textMatch": ["Wrightwood", "Big Pines", "Islip Saddle", "Jct of SR 138", "Vincent Gulch"] },
+        { "label": "SR-2 Wrightwood → Big Pines", "route": "SR-2", "district": 8, "bbox": [34.33, -117.755, 34.42, -117.6], "textRoute": "SR 2", "textMatch": ["Wrightwood", "Big Pines", "Islip Saddle", "Jct of SR 138", "Vincent Gulch"] },
         { "label": "SR-138 Cajon Pass → SR-2", "route": "SR-138", "district": 8, "bbox": [34.34, -117.7, 34.46, -117.45], "textRoute": "SR 138", "textMatch": ["Wrightwood", "Cajon", "Jct of SR 2", "Jct of I 15", "Big Pines"] }
       ],
       "roadCams": [

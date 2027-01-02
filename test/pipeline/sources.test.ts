@@ -237,7 +237,7 @@ describe('Caltrans', () => {
     const out = buildSegment(seg, [mk('R-0'), mk('R-2'), mk('R-1')], [], null);
     expect(out.status).toBe('R-2');
     expect(out.worst?.status).toBe('R-2');
-    const closed = buildSegment(seg, [mk('R-0')], [{ route: 'SR-89', lat: 39.2, lon: -120.2, description: 'closed', start: null, end: null }], null);
+    const closed = buildSegment(seg, [mk('R-0')], [{ route: 'SR-89', lat: 39.2, lon: -120.2, endLat: 39.2, endLon: -120.2, description: 'closed', start: null, end: null }], null);
     expect(closed.status).toBe('closed');
   });
 
